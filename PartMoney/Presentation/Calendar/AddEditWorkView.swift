@@ -253,9 +253,11 @@ struct AddEditWorkView: View {
                 keyboardReady = false
             }
             .sheet(isPresented: $showPresetPicker) {
-                PresetPickerSheet(presets: viewModel.presets) { preset in
+                PresetPickerSheet(presets: viewModel.presets, container: container, onSelect: { preset in
                     viewModel.applyPreset(preset)
-                }
+                }, onCreate: { newPreset in
+                    viewModel.addPreset(newPreset)
+                })
             }
             .sheet(isPresented: $showAddPreset) {
                 WorkPresetEditView(container: container, preset: nil) { newPreset in

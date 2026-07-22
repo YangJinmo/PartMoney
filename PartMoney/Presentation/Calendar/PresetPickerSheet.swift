@@ -7,9 +7,12 @@ import SwiftUI
 
 struct PresetPickerSheet: View {
     let presets: [WorkPreset]
+    let container: AppDIContainer
     let onSelect: (WorkPreset) -> Void
+    let onCreate: (WorkPreset) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @State private var showAddPreset = false
 
     private let timeFormatter: DateFormatter = {
         let f = DateFormatter(); f.timeStyle = .short; return f
@@ -60,6 +63,18 @@ struct PresetPickerSheet: View {
                             .frame(width: 28, height: 28)
                             .clipShape(Circle())
                     }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { showAddPreset = true } label: {
+                        Image(systemName: "plus")
+                            .font(.body).fontWeight(.semibold)
+                    }
+                }
+            }
+            .sheet(isPresented: $showAddPreset) {
+                WorkPresetEditView(container: container, preset: nil) { newPreset in
+                    onCreate(newPreset)
+                    dismiss()
                 }
             }
         }
