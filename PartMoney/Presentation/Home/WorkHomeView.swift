@@ -34,7 +34,20 @@ struct WorkHomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Text(ls("Overview", "개요"))
+                    .font(.title2)
+                    .fontWeight(.bold)
+                Spacer()
+                Button { viewModel.refresh() } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Today's Works
@@ -94,17 +107,8 @@ struct WorkHomeView: View {
                 }
                 .padding(.top, 8)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(ls("Overview", "개요"))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { viewModel.refresh() } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                }
-            }
         }
+        .background(Color(.systemBackground))
     }
 
     @ViewBuilder

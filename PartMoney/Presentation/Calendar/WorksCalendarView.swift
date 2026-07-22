@@ -30,6 +30,7 @@ struct WorksCalendarView: View {
             case .month: monthView
             }
         }
+        .background(Color(.systemBackground))
         .sheet(isPresented: $viewModel.addingWork) {
             AddEditWorkView(
                 container: container,
@@ -129,7 +130,7 @@ struct WorksCalendarView: View {
                 Button { viewModel.goToToday() } label: {
                     Text(ls("Today", "오늘"))
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(viewModel.cal.isDateInToday(viewModel.selectedDate) ? Color.secondary : .accentColor)
+                        .foregroundColor(viewModel.cal.isDateInToday(viewModel.selectedDate) ? Color.secondary : .primary)
                         .padding(.horizontal, 8)
                         .frame(height: 34)
                 }

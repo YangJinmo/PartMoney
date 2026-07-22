@@ -31,8 +31,19 @@ struct WorkSettingsView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+        VStack(spacing: 0) {
+            HStack {
+                Text(ls("Settings", "설정"))
+                    .font(.title2)
+                    .fontWeight(.bold)
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
                 // MARK: Appearance
 
                 settingsSection(icon: "paintpalette", title: ls("Appearance", "외관")) {
@@ -354,11 +365,11 @@ struct WorkSettingsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 24)
             }
-            .padding(16)
-            .padding(.bottom, 100)
+                .padding(16)
+                .padding(.bottom, 100)
+            }
         }
-        .navigationTitle(ls("Settings", "설정"))
-        .navigationBarTitleDisplayMode(.large)
+        .background(Color(.systemBackground))
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()

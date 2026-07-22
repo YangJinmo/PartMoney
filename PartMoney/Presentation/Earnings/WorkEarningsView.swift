@@ -50,7 +50,20 @@ struct WorkEarningsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Text(ls("Hours & Pay", "시간 및 급여"))
+                    .font(.title2)
+                    .fontWeight(.bold)
+                Spacer()
+                Button {} label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Period Selector
@@ -177,27 +190,18 @@ struct WorkEarningsView: View {
                 }
                 .padding(.top, 8)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(ls("Hours & Pay", "시간 및 급여"))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {} label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                }
-            }
-            .onAppear { viewModel.refresh() }
-            .sheet(isPresented: $viewModel.showDatePicker) {
-                MonthYearPickerSheet(
-                    anchorDate: $viewModel.anchorDate,
-                    period: viewModel.period,
-                    appLanguage: appLanguage,
-                    isPresented: $viewModel.showDatePicker
-                )
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-            }
+        }
+        .background(Color(.systemBackground))
+        .onAppear { viewModel.refresh() }
+        .sheet(isPresented: $viewModel.showDatePicker) {
+            MonthYearPickerSheet(
+                anchorDate: $viewModel.anchorDate,
+                period: viewModel.period,
+                appLanguage: appLanguage,
+                isPresented: $viewModel.showDatePicker
+            )
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
     }
 

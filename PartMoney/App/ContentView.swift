@@ -38,7 +38,7 @@ struct ContentView: View {
                 }
                 .tag(3)
 
-            NavigationStack { WorkSettingsView(container: container) }
+            WorkSettingsView(container: container)
                 .tabItem {
                     Label(ls("Settings", "설정"), systemImage: "gearshape")
                 }
