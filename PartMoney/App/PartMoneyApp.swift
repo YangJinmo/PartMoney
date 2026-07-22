@@ -10,10 +10,11 @@ import SwiftUI
 @main
 struct PartMoneyApp: App {
     @AppStorage("appTintColor") private var tintRaw: String = WorkColor.green.rawValue
+    private let container = AppDIContainer()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(container: container)
                 .tint(WorkColor(rawValue: tintRaw)?.color ?? .green)
         }
     }

@@ -2,92 +2,24 @@
 //  WorkSettingsView.swift
 //  PartMoney
 //
-//  Created by Jmy on 7/17/26.
-//
 
 import SwiftUI
-
-// MARK: - Settings Model
-
-enum PayCycle: String, Codable, CaseIterable {
-    case weekly = "Weekly"
-    case fortnightly = "Fortnightly"
-    case monthly = "Monthly"
-
-    var localizedKo: String {
-        switch self {
-        case .weekly: return "주간"
-        case .fortnightly: return "격주"
-        case .monthly: return "월간"
-        }
-    }
-}
-
-struct WorkSettings: Codable {
-    var defaultHourlyRate: Double = 10030
-    var defaultBreakHours: Double = 1.0
-    var overtimeMultiplier: Double = 1.5
-    var currency: WorkCurrency = .krw
-    var country: String = "Korea"
-    var enableNotifications: Bool = false
-    var reminderMinutes: Int = 60
-    var enablePaydayTracking: Bool = false
-    var payCycle: PayCycle = .monthly
-    var paydayDayOfWeek: Int = 4 // 0=월 … 6=일, default 금(4)
-    var paydayReminder: Bool = false
-    var weekStartsOnSunday: Bool = true
-    var timeZoneIdentifier: String = TimeZone.current.identifier
-}
-
-enum WorkSettingsStore {
-    private static let key = "worksLog.settings"
-
-    static func load() -> WorkSettings {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let s = try? JSONDecoder().decode(WorkSettings.self, from: data)
-        else { return WorkSettings() }
-        return s
-    }
-
-    static func save(_ s: WorkSettings) {
-        if let data = try? JSONEncoder().encode(s) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
-    }
-
-    static func reset() {
-        UserDefaults.standard.removeObject(forKey: key)
-        UserDefaults.standard.removeObject(forKey: "worksLog.works")
-    }
-}
-
-// MARK: - Country List
-
-private let allCountries = [
-    "Australia", "United States", "United Kingdom", "Canada",
-    "New Zealand", "Germany", "France", "Japan", "India",
-    "Singapore", "Korea", "Brazil", "Philippines", "Turkey",
-    "Vietnam", "Sweden", "Israel",
-]
-
-// MARK: - Settings View
 
 struct WorkSettingsView: View {
     @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
     @AppStorage("appTintColor") private var tintRaw: String = WorkColor.green.rawValue
-    @State private var settings: WorkSettings = WorkSettingsStore.load()
+    @StateObject private var viewModel: WorkSettingsViewModel
     @FocusState private var isAnyFieldFocused: Bool
 
-    @State private var rateInput: String = ""
-    @State private var breakH: Int = 0
-    @State private var breakM: Int = 0
-    @State private var otMultiplierInput: String = ""
     @State private var showResetConfirm = false
-    @State private var savedToast = false
     @State private var showCurrencyPicker = false
     @State private var showCountryPicker = false
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
+
+    init(container: AppDIContainer) {
+        _viewModel = StateObject(wrappedValue: container.makeWorkSettingsViewModel())
+    }
 
     private let reminderOptions: [(label: String, minutes: Int)] = [
         ("15m", 15), ("30m", 30), ("1h", 60), ("2h", 120),
@@ -151,12 +83,12 @@ struct WorkSettingsView: View {
                             HStack(spacing: 12) {
                                 chipButton(
                                     label: ls("Sun – Sat", "일 – 토"),
-                                    isSelected: settings.weekStartsOnSunday
-                                ) { settings.weekStartsOnSunday = true; WorkSettingsStore.save(settings) }
+                                    isSelected: viewModel.settings.weekStartsOnSunday
+                                ) { viewModel.setWeekStartsOnSunday(true) }
                                 chipButton(
                                     label: ls("Mon – Sun", "월 – 일"),
-                                    isSelected: !settings.weekStartsOnSunday
-                                ) { settings.weekStartsOnSunday = false; WorkSettingsStore.save(settings) }
+                                    isSelected: !viewModel.settings.weekStartsOnSunday
+                                ) { viewModel.setWeekStartsOnSunday(false) }
                             }
                         }
                     }
@@ -168,18 +100,18 @@ struct WorkSettingsView: View {
                     VStack(spacing: 12) {
                         outlinedInputField(label: ls("Default Hourly Wage", "기본 시급")) {
                             HStack(spacing: 4) {
-                                Text(settings.currency.symbol).foregroundColor(.secondary)
-                                TextField("0", text: $rateInput)
+                                Text(viewModel.settings.currency.symbol).foregroundColor(.secondary)
+                                TextField("0", text: $viewModel.rateInput)
                                     .keyboardType(.decimalPad)
                                     .focused($isAnyFieldFocused)
-                                    .onChange(of: rateInput) { newVal in
+                                    .onChange(of: viewModel.rateInput) { newVal in
                                         let digits = newVal.replacingOccurrences(of: ",", with: "")
                                         if let num = Double(digits) {
                                             let formatter = NumberFormatter()
                                             formatter.numberStyle = .decimal
-                                            rateInput = formatter.string(from: NSNumber(value: num)) ?? digits
+                                            viewModel.rateInput = formatter.string(from: NSNumber(value: num)) ?? digits
                                         } else {
-                                            rateInput = digits
+                                            viewModel.rateInput = digits
                                         }
                                     }
                             }
@@ -187,14 +119,14 @@ struct WorkSettingsView: View {
                         outlinedInputField(label: ls("Default Break Time", "기본 휴식 시간")) {
                             Button { showBreakPicker = true } label: {
                                 HStack {
-                                    Text(hmLabel(breakH, breakM)).foregroundColor(.primary)
+                                    Text(hmLabel(viewModel.breakH, viewModel.breakM)).foregroundColor(.primary)
                                     Spacer()
                                     Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
                                 }
                             }
                         }
                         outlinedInputField(label: ls("Default Overtime Multiplier", "기본 초과근무 배율")) {
-                            TextField("1.5", text: $otMultiplierInput).keyboardType(.decimalPad).focused($isAnyFieldFocused)
+                            TextField("1.5", text: $viewModel.otMultiplierInput).keyboardType(.decimalPad).focused($isAnyFieldFocused)
                         }
 
                         // Currency
@@ -204,7 +136,7 @@ struct WorkSettingsView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(ls("Currency", "통화"))
                                             .font(.subheadline).foregroundColor(.secondary)
-                                        Text(settings.currency.label)
+                                        Text(viewModel.settings.currency.label)
                                             .font(.body).fontWeight(.semibold)
                                             .foregroundColor(.primary)
                                     }
@@ -229,7 +161,7 @@ struct WorkSettingsView: View {
                                         .font(.caption).foregroundColor(.secondary)
                                 }
                                 Spacer()
-                                Toggle("", isOn: $settings.enableNotifications).labelsHidden()
+                                Toggle("", isOn: $viewModel.settings.enableNotifications).labelsHidden()
                             }
                         }
 
@@ -239,15 +171,15 @@ struct WorkSettingsView: View {
                                 HStack(spacing: 10) {
                                     ForEach(reminderOptions, id: \.minutes) { opt in
                                         chipButton(label: opt.label,
-                                                   isSelected: settings.reminderMinutes == opt.minutes) {
-                                            settings.reminderMinutes = opt.minutes
+                                                   isSelected: viewModel.settings.reminderMinutes == opt.minutes) {
+                                            viewModel.settings.reminderMinutes = opt.minutes
                                         }
                                     }
                                 }
                             }
                         }
-                        .opacity(settings.enableNotifications ? 1 : 0.4)
-                        .disabled(!settings.enableNotifications)
+                        .opacity(viewModel.settings.enableNotifications ? 1 : 0.4)
+                        .disabled(!viewModel.settings.enableNotifications)
                     }
                 }
 
@@ -260,7 +192,7 @@ struct WorkSettingsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(ls("Country", "국가"))
                                         .font(.subheadline).foregroundColor(.secondary)
-                                    Text(settings.country)
+                                    Text(viewModel.settings.country)
                                         .font(.body).fontWeight(.semibold)
                                         .foregroundColor(.primary)
                                 }
@@ -281,10 +213,10 @@ struct WorkSettingsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(ls("Time Zone", "시간대"))
                                         .font(.subheadline).foregroundColor(.secondary)
-                                    Text(settings.timeZoneIdentifier)
+                                    Text(viewModel.settings.timeZoneIdentifier)
                                         .font(.body).fontWeight(.semibold)
                                         .foregroundColor(.primary)
-                                    if let tz = TimeZone(identifier: settings.timeZoneIdentifier) {
+                                    if let tz = TimeZone(identifier: viewModel.settings.timeZoneIdentifier) {
                                         let offset = tz.secondsFromGMT() / 3600
                                         let sign = offset >= 0 ? "+" : ""
                                         Text("UTC\(sign)\(offset)")
@@ -312,7 +244,7 @@ struct WorkSettingsView: View {
                                         .font(.caption).foregroundColor(.secondary)
                                 }
                                 Spacer()
-                                Toggle("", isOn: $settings.enablePaydayTracking).labelsHidden()
+                                Toggle("", isOn: $viewModel.settings.enablePaydayTracking).labelsHidden()
                             }
                         }
 
@@ -324,8 +256,8 @@ struct WorkSettingsView: View {
                                     HStack(spacing: 10) {
                                         ForEach(PayCycle.allCases, id: \.self) { cycle in
                                             chipButton(label: ls(cycle.rawValue, cycle.localizedKo),
-                                                       isSelected: settings.payCycle == cycle) {
-                                                settings.payCycle = cycle
+                                                       isSelected: viewModel.settings.payCycle == cycle) {
+                                                viewModel.settings.payCycle = cycle
                                             }
                                         }
                                     }
@@ -333,20 +265,20 @@ struct WorkSettingsView: View {
                             }
 
                             // Day of Week (only for weekly/fortnightly)
-                            if settings.payCycle != .monthly {
+                            if viewModel.settings.payCycle != .monthly {
                                 settingsCard {
                                     VStack(alignment: .leading, spacing: 12) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(ls("Day of Week", "요일")).font(.body)
-                                            Text(ls("Payday falls every \(fullWeekdayEn(settings.paydayDayOfWeek))",
-                                                    "급여일: 매주 \(fullWeekdayKo(settings.paydayDayOfWeek))"))
+                                            Text(ls("Payday falls every \(fullWeekdayEn(viewModel.settings.paydayDayOfWeek))",
+                                                    "급여일: 매주 \(fullWeekdayKo(viewModel.settings.paydayDayOfWeek))"))
                                                 .font(.caption).foregroundColor(.secondary)
                                         }
                                         HStack(spacing: 8) {
                                             ForEach(0 ..< 7) { idx in
                                                 chipButton(label: weekdays[idx],
-                                                           isSelected: settings.paydayDayOfWeek == idx) {
-                                                    settings.paydayDayOfWeek = idx
+                                                           isSelected: viewModel.settings.paydayDayOfWeek == idx) {
+                                                    viewModel.settings.paydayDayOfWeek = idx
                                                 }
                                             }
                                         }
@@ -363,17 +295,17 @@ struct WorkSettingsView: View {
                                             .font(.caption).foregroundColor(.secondary)
                                     }
                                     Spacer()
-                                    Toggle("", isOn: $settings.paydayReminder).labelsHidden()
+                                    Toggle("", isOn: $viewModel.settings.paydayReminder).labelsHidden()
                                 }
                             }
                         }
-                        .opacity(settings.enablePaydayTracking ? 1 : 0.4)
-                        .disabled(!settings.enablePaydayTracking)
+                        .opacity(viewModel.settings.enablePaydayTracking ? 1 : 0.4)
+                        .disabled(!viewModel.settings.enablePaydayTracking)
                     }
                 }
 
                 // Save Button
-                Button { saveSettings() } label: {
+                Button { viewModel.saveSettings() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "square.and.arrow.down")
                         Text(ls("Save Settings", "설정 저장")).fontWeight(.semibold)
@@ -385,7 +317,7 @@ struct WorkSettingsView: View {
                     .cornerRadius(30)
                 }
                 .overlay(
-                    savedToast ?
+                    viewModel.savedToast ?
                         AnyView(
                             Text(ls("Saved ✓", "저장됨 ✓"))
                                 .font(.caption).fontWeight(.semibold)
@@ -442,31 +374,29 @@ struct WorkSettingsView: View {
                 }
             }
         }
-        .onAppear { loadInputs() }
+        .onAppear { viewModel.loadInputs() }
         .alert(ls("Delete all data?", "모든 데이터를 삭제하시겠습니까?"),
                isPresented: $showResetConfirm) {
             Button(ls("Delete All", "모두 삭제"), role: .destructive) {
-                WorkSettingsStore.reset()
-                settings = WorkSettings()
-                loadInputs()
+                viewModel.resetAll()
             }
             Button(ls("Cancel", "취소"), role: .cancel) {}
         } message: {
             Text(ls("This action cannot be undone.", "이 작업은 되돌릴 수 없습니다."))
         }
         .sheet(isPresented: $showCurrencyPicker) {
-            CurrencyPickerSheet(selected: $settings.currency)
+            CurrencyPickerSheet(selected: $viewModel.settings.currency)
         }
         .sheet(isPresented: $showCountryPicker) {
-            CountryPickerSheet(selected: $settings.country)
+            CountryPickerSheet(selected: $viewModel.settings.country)
         }
         .sheet(isPresented: $showTimeZonePicker) {
-            TimeZonePickerSheet(selected: $settings.timeZoneIdentifier) {
-                WorkSettingsStore.save(settings)
+            TimeZonePickerSheet(selected: $viewModel.settings.timeZoneIdentifier) {
+                viewModel.persist()
             }
         }
         .sheet(isPresented: $showBreakPicker) {
-            HMPickerSheet(title: ls("Default Break Time", "기본 휴식 시간"), h: $breakH, m: $breakM)
+            HMPickerSheet(title: ls("Default Break Time", "기본 휴식 시간"), h: $viewModel.breakH, m: $viewModel.breakM)
         }
     }
 
@@ -474,26 +404,6 @@ struct WorkSettingsView: View {
 
     private func hmLabel(_ h: Int, _ m: Int) -> String {
         "\(h):\(String(format: "%02d", m))"
-    }
-
-    private func loadInputs() {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        rateInput = formatter.string(from: NSNumber(value: settings.defaultHourlyRate)) ?? String(format: "%g", settings.defaultHourlyRate)
-        breakH = Int(settings.defaultBreakHours)
-        breakM = Int((settings.defaultBreakHours - Double(Int(settings.defaultBreakHours))) * 60)
-        otMultiplierInput = String(format: "%g", settings.overtimeMultiplier)
-    }
-
-    private func saveSettings() {
-        settings.defaultHourlyRate = Double(rateInput.replacingOccurrences(of: ",", with: "")) ?? 0
-        settings.defaultBreakHours = Double(breakH) + Double(breakM) / 60
-        settings.overtimeMultiplier = Double(otMultiplierInput) ?? 1.5
-        WorkSettingsStore.save(settings)
-        withAnimation { savedToast = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            withAnimation { savedToast = false }
-        }
     }
 
     private func fullWeekdayEn(_ idx: Int) -> String {
@@ -562,184 +472,4 @@ struct WorkSettingsView: View {
             .foregroundColor(Color(.systemBackground))
             .onTapGesture { action() }
     }
-}
-
-// MARK: - Currency Picker Sheet
-
-struct CurrencyPickerSheet: View {
-    @Binding var selected: WorkCurrency
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(WorkCurrency.allCases, id: \.self) { c in
-                    Button {
-                        selected = c
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 16) {
-                            ZStack {
-                                Circle()
-                                    .stroke(selected == c ? Color.accentColor : Color(.systemGray4), lineWidth: 2)
-                                    .frame(width: 22, height: 22)
-                                if selected == c {
-                                    Circle().fill(Color.accentColor).frame(width: 12, height: 12)
-                                }
-                            }
-                            Text(c.label).foregroundColor(.primary)
-                        }
-                    }
-                    .listRowBackground(Color(.systemBackground))
-                }
-            }
-            .listStyle(.plain)
-            .navigationTitle(ls("Select Currency", "통화 선택"))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.body).fontWeight(.semibold)
-                            .foregroundColor(.secondary)
-                            .frame(width: 28, height: 28)
-                            .clipShape(Circle())
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Country Picker Sheet
-
-struct CountryPickerSheet: View {
-    @Binding var selected: String
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(allCountries, id: \.self) { country in
-                    Button {
-                        selected = country
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 16) {
-                            ZStack {
-                                Circle()
-                                    .stroke(selected == country ? Color.accentColor : Color(.systemGray4), lineWidth: 2)
-                                    .frame(width: 22, height: 22)
-                                if selected == country {
-                                    Circle().fill(Color.accentColor).frame(width: 12, height: 12)
-                                }
-                            }
-                            Text(country).foregroundColor(.primary)
-                        }
-                    }
-                    .listRowBackground(Color(.systemBackground))
-                }
-            }
-            .listStyle(.plain)
-            .navigationTitle(ls("Select Country", "국가 선택"))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.body).fontWeight(.semibold)
-                            .foregroundColor(.secondary)
-                            .frame(width: 28, height: 28)
-                            .clipShape(Circle())
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: - TimeZone Picker Sheet
-
-struct TimeZonePickerSheet: View {
-    @Binding var selected: String
-    var onSelect: (() -> Void)? = nil
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
-    @State private var searchText: String = ""
-
-    private var allIdentifiers: [String] { TimeZone.knownTimeZoneIdentifiers.sorted() }
-
-    private var filtered: [String] {
-        searchText.isEmpty ? allIdentifiers
-            : allIdentifiers.filter { $0.localizedCaseInsensitiveContains(searchText) }
-    }
-
-    private func utcOffset(for id: String) -> String {
-        guard let tz = TimeZone(identifier: id) else { return "" }
-        let seconds = tz.secondsFromGMT()
-        let h = abs(seconds) / 3600
-        let m = (abs(seconds) % 3600) / 60
-        let sign = seconds >= 0 ? "+" : "-"
-        return m == 0 ? "UTC\(sign)\(h)" : String(format: "UTC\(sign)%d:%02d", h, m)
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(filtered, id: \.self) { id in
-                    Button {
-                        selected = id
-                        onSelect?()
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 16) {
-                            ZStack {
-                                Circle()
-                                    .stroke(selected == id ? Color.accentColor : Color(.systemGray4), lineWidth: 2)
-                                    .frame(width: 22, height: 22)
-                                if selected == id {
-                                    Circle().fill(Color.accentColor).frame(width: 12, height: 12)
-                                }
-                            }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(id).foregroundColor(.primary)
-                                Text(utcOffset(for: id))
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                        }
-                    }
-                    .listRowBackground(Color(.systemBackground))
-                }
-            }
-            .listStyle(.plain)
-            .searchable(text: $searchText, prompt: ls("Search timezone", "시간대 검색"))
-            .navigationTitle(ls("Select Timezone", "시간대 선택"))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.body).fontWeight(.semibold)
-                            .foregroundColor(.secondary)
-                            .frame(width: 28, height: 28)
-                            .clipShape(Circle())
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Array safe subscript
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
-    }
-}
-
-#Preview {
-    NavigationStack { WorkSettingsView() }
 }

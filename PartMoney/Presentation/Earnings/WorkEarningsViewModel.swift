@@ -1,0 +1,113 @@
+//
+//  WorkEarningsViewModel.swift
+//  PartMoney
+//
+
+import Combine
+import Foundation
+
+@MainActor
+final class WorkEarningsViewModel: ObservableObject {
+    enum Period: String, CaseIterable {
+        case daily, weekly, monthly, yearly
+        func label(_ lang: String) -> String {
+            switch self {
+            case .daily: return lang == "ko" ? "일간" : "Daily"
+            case .weekly: return lang == "ko" ? "주간" : "Weekly"
+            case .monthly: return lang == "ko" ? "월간" : "Monthly"
+            case .yearly: return lang == "ko" ? "연간" : "Yearly"
+            }
+        }
+    }
+
+    struct DayGroup: Identifiable {
+        let id: Date
+        let works: [Work]
+        var hours: Double { works.reduce(0) { $0 + $1.totalWorkHours } }
+        var pay: Double { works.reduce(0) { $0 + $1.estimatedEarnings } }
+    }
+
+    @Published private(set) var works: [Work] = []
+    @Published var period: Period = .monthly
+    @Published var anchorDate: Date = Date()
+    @Published var showDatePicker = false
+
+    private let worksUseCase: WorksUseCase
+    private let cal = Calendar.current
+
+    init(worksUseCase: WorksUseCase) {
+        self.worksUseCase = worksUseCase
+        refresh()
+    }
+
+    func refresh() {
+        works = worksUseCase.fetchWorks()
+    }
+
+    var dateRange: (start: Date, end: Date) {
+        switch period {
+        case .daily:
+            let s = cal.startOfDay(for: anchorDate)
+            let e = cal.date(byAdding: .day, value: 1, to: s)!
+            return (s, e)
+        case .weekly:
+            let s = cal.dateInterval(of: .weekOfYear, for: anchorDate)?.start ?? anchorDate
+            let e = cal.date(byAdding: .day, value: 7, to: s)!
+            return (s, e)
+        case .monthly:
+            let comps = cal.dateComponents([.year, .month], from: anchorDate)
+            let s = cal.date(from: comps)!
+            let e = cal.date(byAdding: .month, value: 1, to: s)!
+            return (s, e)
+        case .yearly:
+            let comps = cal.dateComponents([.year], from: anchorDate)
+            let s = cal.date(from: comps)!
+            let e = cal.date(byAdding: .year, value: 1, to: s)!
+            return (s, e)
+        }
+    }
+
+    func stepAnchor(by delta: Int) {
+        switch period {
+        case .daily: anchorDate = cal.date(byAdding: .day, value: delta, to: anchorDate)!
+        case .weekly: anchorDate = cal.date(byAdding: .day, value: delta * 7, to: anchorDate)!
+        case .monthly: anchorDate = cal.date(byAdding: .month, value: delta, to: anchorDate)!
+        case .yearly: anchorDate = cal.date(byAdding: .year, value: delta, to: anchorDate)!
+        }
+    }
+
+    var periodShifts: [Work] {
+        let (s, e) = dateRange
+        return works.filter { $0.date >= s && $0.date < e }
+    }
+
+    var totalHours: Double { periodShifts.reduce(0) { $0 + $1.totalWorkHours } }
+    var regularHours: Double { periodShifts.reduce(0) { $0 + $1.regularHours } }
+    var otHours: Double { periodShifts.reduce(0) { $0 + $1.otHours } }
+    var totalPay: Double { periodShifts.reduce(0) { $0 + $1.estimatedEarnings } }
+    var regularPay: Double { periodShifts.reduce(0) { $0 + $1.regularHours * $1.rate } }
+    var otPay: Double { periodShifts.reduce(0) { $0 + $1.otHours * $1.rate * $1.otMultiplier } }
+
+    func payString(_ value: Double) -> String {
+        guard let first = periodShifts.first else { return "-" }
+        if first.currency == .krw { return "₩\(Int(value))" }
+        return String(format: "\(first.currency.symbol)%.2f", value)
+    }
+
+    var dailyGroups: [DayGroup] {
+        let (s, e) = dateRange
+        var map: [Date: [Work]] = [:]
+        for sh in periodShifts {
+            let day = cal.startOfDay(for: sh.date)
+            map[day, default: []].append(sh)
+        }
+        return map.keys.sorted().map { DayGroup(id: $0, works: map[$0]!) }
+            .filter { $0.id >= s && $0.id < e }
+    }
+
+    func dayPayString(_ group: DayGroup) -> String {
+        guard let first = group.works.first else { return "-" }
+        if first.currency == .krw { return "₩\(Int(group.pay))" }
+        return String(format: "\(first.currency.symbol)%.2f", group.pay)
+    }
+}
