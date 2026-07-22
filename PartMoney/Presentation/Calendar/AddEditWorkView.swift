@@ -11,8 +11,10 @@ struct AddEditWorkView: View {
     @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: AddEditWorkViewModel
+    private let container: AppDIContainer
 
     @State private var showPresetPicker = false
+    @State private var showAddPreset = false
     @State private var showBreakPicker = false
     @State private var showOTPicker = false
     @State private var showCurrencySheet = false
@@ -21,6 +23,7 @@ struct AddEditWorkView: View {
 
     init(container: AppDIContainer, date: Date, work: Work?, defaultName: String = "", onSave: @escaping (Work) -> Void) {
         self.onSave = onSave
+        self.container = container
         _viewModel = StateObject(wrappedValue: container.makeAddEditWorkViewModel(date: date, work: work, defaultName: defaultName))
     }
 
@@ -33,7 +36,10 @@ struct AddEditWorkView: View {
 
                         VStack(alignment: .leading, spacing: 10) {
                             // Load from Preset button
-                            Button { showPresetPicker = true } label: {
+                            Button {
+                                if viewModel.hasPresets { showPresetPicker = true }
+                                else { showAddPreset = true }
+                            } label: {
                                 HStack {
                                     Image(systemName: "square.and.arrow.down")
                                     Text(ls("Load from Work Preset", "근무 프리셋 불러오기"))
@@ -249,6 +255,11 @@ struct AddEditWorkView: View {
             .sheet(isPresented: $showPresetPicker) {
                 PresetPickerSheet(presets: viewModel.presets) { preset in
                     viewModel.applyPreset(preset)
+                }
+            }
+            .sheet(isPresented: $showAddPreset) {
+                WorkPresetEditView(container: container, preset: nil) { newPreset in
+                    viewModel.addPreset(newPreset)
                 }
             }
             .sheet(isPresented: $showBreakPicker) {

@@ -62,6 +62,7 @@ struct WorkPresetsView: View {
             }
         }
         .background(Color(.systemBackground))
+        .onAppear { viewModel.refresh() }
         .sheet(isPresented: $viewModel.addingPreset) {
             WorkPresetEditView(container: container, preset: nil) { saved in
                 viewModel.save(saved)

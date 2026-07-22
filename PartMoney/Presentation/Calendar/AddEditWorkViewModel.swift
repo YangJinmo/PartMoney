@@ -73,6 +73,14 @@ final class AddEditWorkViewModel: ObservableObject {
 
     var presets: [WorkPreset] { presetsUseCase.fetchPresets() }
 
+    var hasPresets: Bool { !presets.isEmpty }
+
+    /// Saves a newly created preset (from the "no presets yet" flow) and applies it to this form.
+    func addPreset(_ preset: WorkPreset) {
+        presetsUseCase.save(preset)
+        applyPreset(preset)
+    }
+
     var maxAllowedHours: Int {
         let duration = endTime.timeIntervalSince(startTime) / 3600
         return min(11, max(0, Int(duration)))
