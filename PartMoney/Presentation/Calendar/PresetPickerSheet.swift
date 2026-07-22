@@ -39,14 +39,22 @@ struct PresetPickerSheet: View {
                                 HStack(spacing: 14) {
                                     Circle()
                                         .fill(preset.color.color)
-                                        .frame(width: 32, height: 32)
-                                    VStack(alignment: .leading, spacing: 2) {
+                                        .frame(width: 40, height: 40)
+                                    VStack(alignment: .leading, spacing: 3) {
                                         Text(preset.name).font(.body).fontWeight(.semibold).foregroundColor(.primary)
                                         Text("\(timeFormatter.string(from: preset.startTime)) – \(timeFormatter.string(from: preset.endTime))")
                                             .font(.caption).foregroundColor(.secondary)
                                     }
+                                    Spacer()
                                 }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 12)
+                                .background(Color(.secondarySystemBackground))
+                                .cornerRadius(12)
                             }
+                            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                         }
                     }
                     .listStyle(.plain)
