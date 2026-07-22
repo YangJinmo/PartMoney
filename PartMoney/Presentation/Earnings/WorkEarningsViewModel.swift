@@ -90,8 +90,7 @@ final class WorkEarningsViewModel: ObservableObject {
 
     func payString(_ value: Double) -> String {
         guard let first = periodShifts.first else { return "-" }
-        if first.currency == .krw { return "₩\(Int(value))" }
-        return String(format: "\(first.currency.symbol)%.2f", value)
+        return first.currency.formatted(value)
     }
 
     var dailyGroups: [DayGroup] {
@@ -107,7 +106,6 @@ final class WorkEarningsViewModel: ObservableObject {
 
     func dayPayString(_ group: DayGroup) -> String {
         guard let first = group.works.first else { return "-" }
-        if first.currency == .krw { return "₩\(Int(group.pay))" }
-        return String(format: "\(first.currency.symbol)%.2f", group.pay)
+        return first.currency.formatted(group.pay)
     }
 }

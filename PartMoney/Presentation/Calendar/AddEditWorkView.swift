@@ -152,11 +152,8 @@ struct AddEditWorkView: View {
                                     }
                                 }
                                 outlinedInputField(label: ls("Overtime Hourly Wage", "초과근무 시급")) {
-                                    HStack(spacing: 4) {
-                                        Text(viewModel.currency.symbol).foregroundColor(.secondary)
-                                        Text(overtimeWage > 0 ? AddEditWorkViewModel.formatRate(overtimeWage) : "-")
-                                            .foregroundColor(overtimeWage > 0 ? .primary : .secondary)
-                                    }
+                                    Text(overtimeWage > 0 ? viewModel.currency.formatted(overtimeWage) : "-")
+                                        .foregroundColor(overtimeWage > 0 ? .primary : .secondary)
                                 }
                             }
                             .fixedSize(horizontal: false, vertical: true)

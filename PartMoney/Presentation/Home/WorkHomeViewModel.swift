@@ -42,8 +42,6 @@ final class WorkHomeViewModel: ObservableObject {
 
     func payLabel(_ list: [Work]) -> String {
         guard let first = list.first else { return "-" }
-        let total = totalPay(list)
-        if first.currency == .krw { return "₩\(Int(total))" }
-        return String(format: "\(first.currency.symbol)%.2f", total)
+        return first.currency.formatted(totalPay(list))
     }
 }

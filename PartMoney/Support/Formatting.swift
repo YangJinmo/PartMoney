@@ -13,6 +13,16 @@ func fmtHours(_ h: Double) -> String {
         : String(format: "%.1fh", h)
 }
 
+/// Formats `amount` as currency using that country's own conventions (digit
+/// grouping, decimal places, symbol position) rather than a hardcoded symbol prefix.
+func formatCurrency(amount: Double, currencyCode: String, regionCode: String) -> String? {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.locale = Locale(identifier: "\(regionCode)_\(regionCode)")
+    formatter.currencyCode = currencyCode
+    return formatter.string(from: NSNumber(value: amount))
+}
+
 extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)

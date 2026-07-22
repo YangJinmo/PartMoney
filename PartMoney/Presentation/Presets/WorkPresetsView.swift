@@ -82,18 +82,7 @@ struct WorkPresetsView: View {
         let workHours = max(0, preset.endTime.timeIntervalSince(preset.startTime) / 3600 - preset.breakHours)
         let earnings = workHours * preset.rate + preset.overtimeHours * preset.rate * preset.multiplier
         let hoursStr = fmtHours(workHours)
-        let earningsStr: String = {
-            guard preset.rate > 0 else { return "" }
-            let f = NumberFormatter()
-            f.numberStyle = .decimal
-            if preset.currency == .krw {
-                f.maximumFractionDigits = 0
-                return preset.currency.symbol + (f.string(from: NSNumber(value: Int(earnings))) ?? "\(Int(earnings))")
-            }
-            f.minimumFractionDigits = 2
-            f.maximumFractionDigits = 2
-            return preset.currency.symbol + (f.string(from: NSNumber(value: earnings)) ?? String(format: "%.2f", earnings))
-        }()
+        let earningsStr = preset.rate > 0 ? preset.currency.formatted(earnings) : ""
 
         return HStack(spacing: 14) {
             Circle()

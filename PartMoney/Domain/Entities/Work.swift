@@ -70,6 +70,30 @@ enum WorkCurrency: String, Codable, CaseIterable {
         case .krw: return "Won (₩)"
         }
     }
+
+    /// ISO region backing this currency's formatting conventions (digit grouping,
+    /// decimal places, symbol placement).
+    var regionCode: String {
+        switch self {
+        case .usd: return "US"
+        case .eur: return "DE"
+        case .gbp: return "GB"
+        case .jpy: return "JP"
+        case .inr: return "IN"
+        case .sek: return "SE"
+        case .ils: return "IL"
+        case .brl: return "BR"
+        case .php: return "PH"
+        case .vnd: return "VN"
+        case .krw: return "KR"
+        }
+    }
+
+    /// Formats `amount` following this currency's own country conventions
+    /// (e.g. "$1,500.50" for USD, "₩1,500" for KRW — no decimals).
+    func formatted(_ amount: Double) -> String {
+        formatCurrency(amount: amount, currencyCode: code, regionCode: regionCode) ?? "\(symbol)\(amount)"
+    }
 }
 
 enum WorkColor: String, Codable, CaseIterable {
@@ -149,16 +173,11 @@ struct Work: Identifiable, Codable {
     }
 
     func formattedEarnings() -> String {
-        if currency == .krw {
-            return "\(currency.symbol)\(Int(estimatedEarnings))"
-        }
-        return String(format: "\(currency.symbol)%.2f", estimatedEarnings)
+        currency.formatted(estimatedEarnings)
     }
 
     func formattedRate() -> String {
-        if currency == .krw {
-            return "\(currency.symbol) \(Int(rate))"
-        }
-        return String(format: "\(currency.symbol)%.2f/hr", rate)
+        let formatted = currency.formatted(rate)
+        return currency == .krw ? formatted : "\(formatted)/hr"
     }
 }
