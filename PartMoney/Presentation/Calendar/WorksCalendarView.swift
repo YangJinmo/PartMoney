@@ -128,14 +128,14 @@ struct WorksCalendarView: View {
                 }
                 Button { viewModel.goToToday() } label: {
                     Text(ls("Today", "오늘"))
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(viewModel.cal.isDateInToday(viewModel.selectedDate) ? Color.secondary : .primary)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(viewModel.cal.isDateInToday(viewModel.selectedDate) ? Color.secondary : .accentColor)
                         .padding(.horizontal, 8)
                         .frame(height: 34)
                 }
                 Button { viewModel.navigateNext() } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundColor(.primary)
                         .frame(width: 36, height: 34)
                 }
@@ -216,6 +216,7 @@ struct WorksCalendarView: View {
             HStack(spacing: 0) {
                 ForEach(days, id: \.self) { day in
                     let isSelected = viewModel.cal.isDate(day, inSameDayAs: viewModel.selectedDate)
+                    let isToday = viewModel.cal.isDateInToday(day)
                     let dayWorks = viewModel.worksForDate(day)
                     let uniqueWeekColors: [Color] = {
                         var seen: [WorkColor] = []
@@ -247,6 +248,7 @@ struct WorksCalendarView: View {
                                 )
                                 .frame(width: 36, height: 36)
                                 .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
+                                .overlay(isToday ? Circle().stroke(Color.accentColor, lineWidth: 1.5) : nil)
                                 .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
@@ -346,6 +348,7 @@ struct WorksCalendarView: View {
     @ViewBuilder
     private func monthDayCell(_ day: Date) -> some View {
         let isSelected = viewModel.cal.isDate(day, inSameDayAs: viewModel.selectedDate)
+        let isToday = viewModel.cal.isDateInToday(day)
         let isCurrentMonth = viewModel.cal.isDate(day, equalTo: viewModel.selectedDate, toGranularity: .month)
         let dayWorks = viewModel.worksForDate(day)
         let uniqueColors: [Color] = {
@@ -376,6 +379,7 @@ struct WorksCalendarView: View {
                     )
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
+                    .overlay(isToday ? Circle().stroke(Color.accentColor, lineWidth: 1.5) : nil)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
