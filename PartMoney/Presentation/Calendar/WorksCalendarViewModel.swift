@@ -34,15 +34,21 @@ final class WorksCalendarViewModel: ObservableObject {
 
     private let worksUseCase: WorksUseCase
     private let settingsUseCase: SettingsUseCase
+    private let notificationScheduler: NotificationScheduling
 
-    init(worksUseCase: WorksUseCase, settingsUseCase: SettingsUseCase) {
+    init(worksUseCase: WorksUseCase, settingsUseCase: SettingsUseCase, notificationScheduler: NotificationScheduling) {
         self.worksUseCase = worksUseCase
         self.settingsUseCase = settingsUseCase
+        self.notificationScheduler = notificationScheduler
         refresh()
     }
 
     var weekStartsOnSunday: Bool {
         settingsUseCase.fetchSettings().weekStartsOnSunday
+    }
+
+    func isPayday(_ date: Date) -> Bool {
+        PaydayCalculator.isPayday(date, settings: settingsUseCase.fetchSettings(), calendar: cal)
     }
 
     func refresh() {
@@ -65,11 +71,22 @@ final class WorksCalendarViewModel: ObservableObject {
     func saveWork(_ work: Work) {
         worksUseCase.save(work)
         refresh()
+        rescheduleReminder(for: work)
     }
 
     func deleteWork(_ work: Work) {
         worksUseCase.delete(work)
         refresh()
+        notificationScheduler.cancelWorkReminder(for: work.id)
+    }
+
+    private func rescheduleReminder(for work: Work) {
+        let settings = settingsUseCase.fetchSettings()
+        guard settings.enableNotifications else {
+            notificationScheduler.cancelWorkReminder(for: work.id)
+            return
+        }
+        notificationScheduler.scheduleWorkReminder(for: work, minutesBefore: settings.reminderMinutes)
     }
 
     func handleDetailResult(_ result: WorkDetailResult, for work: Work) {

@@ -6,10 +6,6 @@
 import Foundation
 
 final class DefaultSettingsRepository: SettingsRepository {
-    private static let key = "worksLog.settings"
-    /// Mirrors DefaultWorksRepository's key. Reset-all clears both, matching
-    /// the legacy WorkSettingsStore.reset() behavior.
-    private static let worksKey = "worksLog.works"
     private let storage: UserDefaultsStorage
 
     init(storage: UserDefaultsStorage = UserDefaultsStorage()) {
@@ -17,15 +13,16 @@ final class DefaultSettingsRepository: SettingsRepository {
     }
 
     func fetchSettings() -> WorkSettings {
-        storage.load(WorkSettings.self, forKey: Self.key, default: WorkSettings())
+        storage.load(WorkSettings.self, forKey: UserDefaultsKey.settings, default: WorkSettings())
     }
 
     func save(_ settings: WorkSettings) {
-        storage.save(settings, forKey: Self.key)
+        storage.save(settings, forKey: UserDefaultsKey.settings)
     }
 
     func resetAll() {
-        storage.remove(forKey: Self.key)
-        storage.remove(forKey: Self.worksKey)
+        storage.remove(forKey: UserDefaultsKey.settings)
+        // Reset-all also clears logged works, matching the legacy WorkSettingsStore.reset() behavior.
+        storage.remove(forKey: UserDefaultsKey.works)
     }
 }

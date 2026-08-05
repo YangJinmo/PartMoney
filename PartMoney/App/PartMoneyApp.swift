@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct PartMoneyApp: App {
-    @AppStorage("appTintColor") private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(kAppTintColorKey) private var tintRaw: String = WorkColor.green.rawValue
     private let container = AppDIContainer()
 
     var body: some Scene {

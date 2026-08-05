@@ -118,7 +118,7 @@ struct AddEditWorkView: View {
 
                         // MARK: Hourly Wage Section
 
-                        let baseRate = AddEditWorkViewModel.parseRate(viewModel.rate)
+                        let baseRate = parseDecimalInput(viewModel.rate)
                         let multiplierVal = Double(viewModel.otMultiplier) ?? 1.5
                         let overtimeWage = baseRate * multiplierVal
                         VStack(alignment: .leading, spacing: 10) {

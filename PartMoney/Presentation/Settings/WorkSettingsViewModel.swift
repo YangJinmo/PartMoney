@@ -17,19 +17,20 @@ final class WorkSettingsViewModel: ObservableObject {
     @Published var savedToast = false
 
     private let settingsUseCase: SettingsUseCase
+    private let worksUseCase: WorksUseCase
+    private let notificationScheduler: NotificationScheduling
 
-    init(settingsUseCase: SettingsUseCase) {
+    init(settingsUseCase: SettingsUseCase, worksUseCase: WorksUseCase, notificationScheduler: NotificationScheduling) {
         self.settingsUseCase = settingsUseCase
+        self.worksUseCase = worksUseCase
+        self.notificationScheduler = notificationScheduler
         settings = settingsUseCase.fetchSettings()
         loadInputs()
     }
 
     func loadInputs() {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        rateInput = formatter.string(from: NSNumber(value: settings.defaultHourlyRate)) ?? String(format: "%g", settings.defaultHourlyRate)
-        breakH = Int(settings.defaultBreakHours)
-        breakM = Int((settings.defaultBreakHours - Double(Int(settings.defaultBreakHours))) * 60)
+        rateInput = formatDecimalInput(settings.defaultHourlyRate)
+        let bk = splitHoursMinutes(settings.defaultBreakHours); breakH = bk.h; breakM = bk.m
         otMultiplierInput = String(format: "%g", settings.overtimeMultiplier)
     }
 
@@ -44,11 +45,24 @@ final class WorkSettingsViewModel: ObservableObject {
         persist()
     }
 
+    func setEnableNotifications(_ value: Bool) {
+        settings.enableNotifications = value
+        if value {
+            notificationScheduler.requestAuthorizationIfNeeded()
+        } else {
+            notificationScheduler.cancelAllWorkReminders()
+        }
+        persist()
+        rescheduleWorkReminders()
+    }
+
     func saveSettings() {
-        settings.defaultHourlyRate = Double(rateInput.replacingOccurrences(of: ",", with: "")) ?? 0
+        settings.defaultHourlyRate = parseDecimalInput(rateInput)
         settings.defaultBreakHours = Double(breakH) + Double(breakM) / 60
         settings.overtimeMultiplier = Double(otMultiplierInput) ?? 1.5
         persist()
+        rescheduleWorkReminders()
+        reschedulePaydayReminder()
         withAnimation { savedToast = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             withAnimation { self?.savedToast = false }
@@ -59,5 +73,31 @@ final class WorkSettingsViewModel: ObservableObject {
         settingsUseCase.resetAll()
         settings = WorkSettings()
         loadInputs()
+        notificationScheduler.cancelAllWorkReminders()
+        notificationScheduler.cancelPaydayReminders()
+    }
+
+    /// Re-derives every future work's reminder from the current notification settings —
+    /// so toggling notifications on/off or changing the lead time takes effect immediately
+    /// for shifts that were already logged, not just newly-saved ones.
+    private func rescheduleWorkReminders() {
+        guard settings.enableNotifications else {
+            notificationScheduler.cancelAllWorkReminders()
+            return
+        }
+        let now = Date()
+        for work in worksUseCase.fetchWorks() where work.startTime > now {
+            notificationScheduler.scheduleWorkReminder(for: work, minutesBefore: settings.reminderMinutes)
+        }
+    }
+
+    private func reschedulePaydayReminder() {
+        guard settings.enablePaydayTracking, settings.paydayReminder,
+              let next = PaydayCalculator.nextPayday(onOrAfter: Date(), settings: settings)
+        else {
+            notificationScheduler.cancelPaydayReminders()
+            return
+        }
+        notificationScheduler.schedulePaydayReminder(on: next)
     }
 }

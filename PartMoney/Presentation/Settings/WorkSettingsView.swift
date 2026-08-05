@@ -7,13 +7,12 @@ import SwiftUI
 
 struct WorkSettingsView: View {
     @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
-    @AppStorage("appTintColor") private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(kAppTintColorKey) private var tintRaw: String = WorkColor.green.rawValue
     @StateObject private var viewModel: WorkSettingsViewModel
     @FocusState private var isAnyFieldFocused: Bool
 
     @State private var showResetConfirm = false
     @State private var showCurrencyPicker = false
-    @State private var showCountryPicker = false
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
 
@@ -118,9 +117,7 @@ struct WorkSettingsView: View {
                                     .onChange(of: viewModel.rateInput) { newVal in
                                         let digits = newVal.replacingOccurrences(of: ",", with: "")
                                         if let num = Double(digits) {
-                                            let formatter = NumberFormatter()
-                                            formatter.numberStyle = .decimal
-                                            viewModel.rateInput = formatter.string(from: NSNumber(value: num)) ?? digits
+                                            viewModel.rateInput = formatDecimalInput(num)
                                         } else {
                                             viewModel.rateInput = digits
                                         }
@@ -172,7 +169,10 @@ struct WorkSettingsView: View {
                                         .font(.caption).foregroundColor(.secondary)
                                 }
                                 Spacer()
-                                Toggle("", isOn: $viewModel.settings.enableNotifications).labelsHidden()
+                                Toggle("", isOn: Binding(
+                                    get: { viewModel.settings.enableNotifications },
+                                    set: { viewModel.setEnableNotifications($0) }
+                                )).labelsHidden()
                             }
                         }
 
@@ -191,27 +191,6 @@ struct WorkSettingsView: View {
                         }
                         .opacity(viewModel.settings.enableNotifications ? 1 : 0.4)
                         .disabled(!viewModel.settings.enableNotifications)
-                    }
-                }
-
-                // MARK: Holidays
-
-                settingsSection(icon: "calendar.badge.exclamationmark", title: ls("Holidays", "공휴일")) {
-                    settingsCard {
-                        Button { showCountryPicker = true } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ls("Country", "국가"))
-                                        .font(.subheadline).foregroundColor(.secondary)
-                                    Text(viewModel.settings.country)
-                                        .font(.body).fontWeight(.semibold)
-                                        .foregroundColor(.primary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                        }
                     }
                 }
 
@@ -293,6 +272,28 @@ struct WorkSettingsView: View {
                                                 }
                                             }
                                         }
+                                    }
+                                }
+                            }
+
+                            // Day of Month (monthly only)
+                            if viewModel.settings.payCycle == .monthly {
+                                settingsCard {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(ls("Day of Month", "매월 급여일")).font(.body)
+                                            Text(ls("Payday falls on day \(viewModel.settings.paydayDayOfMonth) of each month",
+                                                    "매월 \(viewModel.settings.paydayDayOfMonth)일"))
+                                                .font(.caption).foregroundColor(.secondary)
+                                        }
+                                        Spacer()
+                                        Stepper(
+                                            "",
+                                            value: $viewModel.settings.paydayDayOfMonth,
+                                            in: 1 ... 28
+                                        )
+                                        .labelsHidden()
+                                        .fixedSize()
                                     }
                                 }
                             }
@@ -397,9 +398,6 @@ struct WorkSettingsView: View {
         }
         .sheet(isPresented: $showCurrencyPicker) {
             CurrencyPickerSheet(selected: $viewModel.settings.currency)
-        }
-        .sheet(isPresented: $showCountryPicker) {
-            CountryPickerSheet(selected: $viewModel.settings.country)
         }
         .sheet(isPresented: $showTimeZonePicker) {
             TimeZonePickerSheet(selected: $viewModel.settings.timeZoneIdentifier) {

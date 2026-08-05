@@ -32,6 +32,45 @@ extension Comparable {
     }
 }
 
+// MARK: - Rate Input Formatting
+//
+// Shared by AddEditWorkViewModel and WorkPresetEditViewModel's editable hourly-wage
+// fields — plain grouped decimal text (no currency symbol), since the symbol is
+// shown as a separate fixed prefix beside the field.
+
+func formatDecimalInput(_ value: Double) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .decimal
+    formatter.maximumFractionDigits = 2
+    formatter.minimumFractionDigits = 0
+    return formatter.string(from: NSNumber(value: value)) ?? String(value)
+}
+
+func parseDecimalInput(_ text: String) -> Double {
+    Double(text.replacingOccurrences(of: ",", with: "")) ?? 0
+}
+
+// MARK: - Hours/Minutes Splitting & Clamping
+//
+// Shared by AddEditWorkViewModel and WorkPresetEditViewModel for their break-time
+// and overtime-time wheel pickers.
+
+func splitHoursMinutes(_ hours: Double) -> (h: Int, m: Int) {
+    (Int(hours), Int((hours - Double(Int(hours))) * 60).clamped(to: 0 ... 59))
+}
+
+/// Break/overtime time can't exceed the shift's own duration (capped at 11h).
+func computeMaxAllowedHours(start: Date, end: Date) -> Int {
+    let duration = end.timeIntervalSince(start) / 3600
+    return min(11, max(0, Int(duration)))
+}
+
+func clampedHM(h: Int, m: Int, toMaxHours maxHours: Int) -> (h: Int, m: Int) {
+    let maxSec = maxHours * 3600
+    let sec = min(h * 3600 + m * 60, maxSec)
+    return (sec / 3600, (sec % 3600) / 60)
+}
+
 extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil

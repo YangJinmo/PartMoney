@@ -9,14 +9,18 @@
 import Foundation
 
 final class AppDIContainer {
+    let dataIntegrityReporter = DataIntegrityReporter()
     let worksUseCase: WorksUseCase
     let presetsUseCase: WorkPresetsUseCase
     let settingsUseCase: SettingsUseCase
+    let notificationScheduler: NotificationScheduling
 
     init() {
-        worksUseCase = DefaultWorksUseCase(repository: DefaultWorksRepository())
-        presetsUseCase = DefaultWorkPresetsUseCase(repository: DefaultWorkPresetsRepository())
-        settingsUseCase = DefaultSettingsUseCase(repository: DefaultSettingsRepository())
+        let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
+        worksUseCase = DefaultWorksUseCase(repository: DefaultWorksRepository(storage: storage))
+        presetsUseCase = DefaultWorkPresetsUseCase(repository: DefaultWorkPresetsRepository(storage: storage))
+        settingsUseCase = DefaultSettingsUseCase(repository: DefaultSettingsRepository(storage: storage))
+        notificationScheduler = LocalNotificationScheduler()
     }
 
     // MARK: - ViewModel Factories
@@ -26,7 +30,8 @@ final class AppDIContainer {
     }
 
     func makeWorksCalendarViewModel() -> WorksCalendarViewModel {
-        WorksCalendarViewModel(worksUseCase: worksUseCase, settingsUseCase: settingsUseCase)
+        WorksCalendarViewModel(worksUseCase: worksUseCase, settingsUseCase: settingsUseCase,
+                                notificationScheduler: notificationScheduler)
     }
 
     func makeAddEditWorkViewModel(date: Date, work: Work?, defaultName: String) -> AddEditWorkViewModel {
@@ -51,6 +56,7 @@ final class AppDIContainer {
     }
 
     func makeWorkSettingsViewModel() -> WorkSettingsViewModel {
-        WorkSettingsViewModel(settingsUseCase: settingsUseCase)
+        WorkSettingsViewModel(settingsUseCase: settingsUseCase, worksUseCase: worksUseCase,
+                               notificationScheduler: notificationScheduler)
     }
 }

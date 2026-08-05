@@ -6,7 +6,6 @@
 import Foundation
 
 final class DefaultWorksRepository: WorksRepository {
-    private static let key = "worksLog.works"
     private let storage: UserDefaultsStorage
 
     init(storage: UserDefaultsStorage = UserDefaultsStorage()) {
@@ -14,10 +13,10 @@ final class DefaultWorksRepository: WorksRepository {
     }
 
     func fetchWorks() -> [Work] {
-        storage.load([Work].self, forKey: Self.key, default: [])
+        storage.load([Work].self, forKey: UserDefaultsKey.works, default: [])
     }
 
     func save(_ works: [Work]) {
-        storage.save(works, forKey: Self.key)
+        storage.save(works, forKey: UserDefaultsKey.works)
     }
 }

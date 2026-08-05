@@ -33,17 +33,15 @@ final class AddEditWorkViewModel: ObservableObject {
         self.settingsUseCase = settingsUseCase
         self.presetsUseCase = presetsUseCase
 
-        func splitHM(_ h: Double) -> (Int, Int) { (Int(h), Int((h - Double(Int(h))) * 60).clamped(to: 0 ... 59)) }
-
         if let s = work {
             workName = s.name
             workDate = s.date
             startTime = s.startTime
             endTime = s.endTime
-            let bk = splitHM(s.breakHours); breakH = bk.0; breakM = bk.1
-            rate = s.rate > 0 ? Self.formatRate(s.rate) : ""
+            let bk = splitHoursMinutes(s.breakHours); breakH = bk.h; breakM = bk.m
+            rate = s.rate > 0 ? formatDecimalInput(s.rate) : ""
             currency = s.currency
-            let ot = splitHM(s.otHours); otH = ot.0; otM = ot.1
+            let ot = splitHoursMinutes(s.otHours); otH = ot.h; otM = ot.m
             otMultiplier = String(format: "%g", s.otMultiplier)
             memo = s.memo
             workColor = s.workColor
@@ -60,9 +58,9 @@ final class AddEditWorkViewModel: ObservableObject {
             startTime = makeTime(hour: 9)
             endTime = makeTime(hour: 18)
             let bkHours = defaults.defaultBreakHours > 0 ? defaults.defaultBreakHours : 1.0
-            let bk = splitHM(bkHours); breakH = bk.0; breakM = bk.1
+            let bk = splitHoursMinutes(bkHours); breakH = bk.h; breakM = bk.m
             let effectiveRate = defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : 10030
-            rate = Self.formatRate(effectiveRate)
+            rate = formatDecimalInput(effectiveRate)
             currency = defaults.currency
             otH = 0; otM = 0
             otMultiplier = String(format: "%g", defaults.overtimeMultiplier)
@@ -82,17 +80,13 @@ final class AddEditWorkViewModel: ObservableObject {
     }
 
     var maxAllowedHours: Int {
-        let duration = endTime.timeIntervalSince(startTime) / 3600
-        return min(11, max(0, Int(duration)))
+        computeMaxAllowedHours(start: startTime, end: endTime)
     }
 
     func clampTimeInputs() {
         let maxH = maxAllowedHours
-        let maxSec = maxH * 3600
-        let breakSec = min(breakH * 3600 + breakM * 60, maxSec)
-        breakH = breakSec / 3600; breakM = (breakSec % 3600) / 60
-        let otSec = min(otH * 3600 + otM * 60, maxSec)
-        otH = otSec / 3600; otM = (otSec % 3600) / 60
+        (breakH, breakM) = clampedHM(h: breakH, m: breakM, toMaxHours: maxH)
+        (otH, otM) = clampedHM(h: otH, m: otM, toMaxHours: maxH)
     }
 
     func onStartTimeChanged() {
@@ -111,7 +105,7 @@ final class AddEditWorkViewModel: ObservableObject {
     func onRateChanged() {
         let digits = rate.replacingOccurrences(of: ",", with: "")
         if let num = Double(digits) {
-            let formatted = Self.formatRate(num)
+            let formatted = formatDecimalInput(num)
             if formatted != rate { rate = formatted }
         }
     }
@@ -128,9 +122,9 @@ final class AddEditWorkViewModel: ObservableObject {
         }
         startTime = adjustTime(preset.startTime)
         endTime = adjustTime(preset.endTime)
-        breakH = Int(preset.breakHours); breakM = Int((preset.breakHours - Double(Int(preset.breakHours))) * 60)
-        otH = Int(preset.overtimeHours); otM = Int((preset.overtimeHours - Double(Int(preset.overtimeHours))) * 60)
-        rate = preset.rate > 0 ? Self.formatRate(preset.rate) : rate
+        let bk = splitHoursMinutes(preset.breakHours); breakH = bk.h; breakM = bk.m
+        let ot = splitHoursMinutes(preset.overtimeHours); otH = ot.h; otM = ot.m
+        rate = preset.rate > 0 ? formatDecimalInput(preset.rate) : rate
         otMultiplier = String(format: "%g", preset.multiplier)
         currency = preset.currency
     }
@@ -158,7 +152,7 @@ final class AddEditWorkViewModel: ObservableObject {
             startTime: startTime,
             endTime: endTime,
             breakHours: Double(breakH) + Double(breakM) / 60,
-            rate: Self.parseRate(rate),
+            rate: parseDecimalInput(rate),
             currency: currency,
             otHours: Double(otH) + Double(otM) / 60,
             otMultiplier: Double(otMultiplier) ?? 1.5,
@@ -167,17 +161,5 @@ final class AddEditWorkViewModel: ObservableObject {
         )
         if let existing = existingWork { entry.id = existing.id }
         return entry
-    }
-
-    static func formatRate(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 2
-        formatter.minimumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value)) ?? String(value)
-    }
-
-    static func parseRate(_ text: String) -> Double {
-        Double(text.replacingOccurrences(of: ",", with: "")) ?? 0
     }
 }

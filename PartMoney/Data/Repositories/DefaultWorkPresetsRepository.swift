@@ -6,7 +6,6 @@
 import Foundation
 
 final class DefaultWorkPresetsRepository: WorkPresetsRepository {
-    private static let key = "myWorks.list"
     private let storage: UserDefaultsStorage
 
     init(storage: UserDefaultsStorage = UserDefaultsStorage()) {
@@ -14,10 +13,10 @@ final class DefaultWorkPresetsRepository: WorkPresetsRepository {
     }
 
     func fetchPresets() -> [WorkPreset] {
-        storage.load([WorkPreset].self, forKey: Self.key, default: [])
+        storage.load([WorkPreset].self, forKey: UserDefaultsKey.presets, default: [])
     }
 
     func save(_ presets: [WorkPreset]) {
-        storage.save(presets, forKey: Self.key)
+        storage.save(presets, forKey: UserDefaultsKey.presets)
     }
 }

@@ -59,21 +59,12 @@ struct WorkPresetEditView: View {
                                 outlinedInputField(label: ls("Start Time", "시작 시간")) {
                                     DatePicker("", selection: $viewModel.startTime, displayedComponents: .hourAndMinute)
                                         .labelsHidden()
-                                        .onChange(of: viewModel.startTime) { newVal in
-                                            if newVal >= viewModel.endTime {
-                                                viewModel.endTime = Calendar.current.date(byAdding: .hour, value: 1, to: newVal) ?? newVal
-                                            }
-                                            clampTimeInputs()
-                                        }
+                                        .onChange(of: viewModel.startTime) { _ in viewModel.onStartTimeChanged() }
                                 }
                                 outlinedInputField(label: ls("End Time", "종료 시간")) {
                                     DatePicker("", selection: $viewModel.endTime, displayedComponents: .hourAndMinute)
                                         .labelsHidden()
-                                        .onChange(of: viewModel.endTime) { newVal in
-                                            let minEnd = Calendar.current.date(byAdding: .minute, value: 1, to: viewModel.startTime) ?? viewModel.startTime
-                                            if newVal <= viewModel.startTime { viewModel.endTime = minEnd }
-                                            clampTimeInputs()
-                                        }
+                                        .onChange(of: viewModel.endTime) { _ in viewModel.onEndTimeChanged() }
                                 }
                             }
                             HStack(spacing: 12) {
@@ -100,7 +91,7 @@ struct WorkPresetEditView: View {
 
                         // MARK: Hourly Wage
 
-                        let baseRate = Double(viewModel.rate.replacingOccurrences(of: ",", with: "")) ?? 0
+                        let baseRate = parseDecimalInput(viewModel.rate)
                         let multiplierVal = Double(viewModel.multiplier) ?? 1.5
                         let overtimeWage = baseRate * multiplierVal
                         VStack(alignment: .leading, spacing: 10) {
@@ -198,10 +189,10 @@ struct WorkPresetEditView: View {
             .navigationTitle(viewModel.existingPreset == nil ? ls("Add Work Preset", "근무 프리셋 추가") : ls("Edit Work Preset", "근무 프리셋 편집"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showBreakPicker) {
-                HMPickerSheet(title: ls("Break Time", "휴식 시간"), h: $viewModel.breakH, m: $viewModel.breakM, maxHours: maxAllowedHours)
+                HMPickerSheet(title: ls("Break Time", "휴식 시간"), h: $viewModel.breakH, m: $viewModel.breakM, maxHours: viewModel.maxAllowedHours)
             }
             .sheet(isPresented: $showOTPicker) {
-                HMPickerSheet(title: ls("Overtime Hours", "초과근무 시간"), h: $viewModel.otH, m: $viewModel.otM, maxHours: maxAllowedHours)
+                HMPickerSheet(title: ls("Overtime Hours", "초과근무 시간"), h: $viewModel.otH, m: $viewModel.otM, maxHours: viewModel.maxAllowedHours)
             }
             .sheet(isPresented: $showCurrencySheet) {
                 CurrencyPickerSheet(selected: $viewModel.currency)
@@ -263,20 +254,6 @@ struct WorkPresetEditView: View {
                 keyboardReady = false
             }
         }
-    }
-
-    private var maxAllowedHours: Int {
-        let duration = viewModel.endTime.timeIntervalSince(viewModel.startTime) / 3600
-        return min(11, max(0, Int(duration)))
-    }
-
-    private func clampTimeInputs() {
-        let maxH = maxAllowedHours
-        let maxSec = maxH * 3600
-        let breakSec = min(viewModel.breakH * 3600 + viewModel.breakM * 60, maxSec)
-        viewModel.breakH = breakSec / 3600; viewModel.breakM = (breakSec % 3600) / 60
-        let otSec = min(viewModel.otH * 3600 + viewModel.otM * 60, maxSec)
-        viewModel.otH = otSec / 3600; viewModel.otM = (otSec % 3600) / 60
     }
 
     private func hmLabel(_ h: Int, _ m: Int) -> String {

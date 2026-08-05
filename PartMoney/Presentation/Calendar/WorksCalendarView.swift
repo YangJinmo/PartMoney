@@ -218,6 +218,7 @@ struct WorksCalendarView: View {
                 ForEach(days, id: \.self) { day in
                     let isSelected = viewModel.cal.isDate(day, inSameDayAs: viewModel.selectedDate)
                     let isToday = viewModel.cal.isDateInToday(day)
+                    let isPayday = viewModel.isPayday(day)
                     let dayWorks = viewModel.worksForDate(day)
                     let uniqueWeekColors: [Color] = {
                         var seen: [WorkColor] = []
@@ -250,6 +251,9 @@ struct WorksCalendarView: View {
                                 .frame(width: 36, height: 36)
                                 .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
                                 .overlay(isToday ? Circle().stroke(Color.accentColor, lineWidth: 1.5) : nil)
+                                .overlay(alignment: .topTrailing) {
+                                    if isPayday { Text("💰").font(.system(size: 11)).offset(x: 4, y: -4) }
+                                }
                                 .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
@@ -350,6 +354,7 @@ struct WorksCalendarView: View {
     private func monthDayCell(_ day: Date) -> some View {
         let isSelected = viewModel.cal.isDate(day, inSameDayAs: viewModel.selectedDate)
         let isToday = viewModel.cal.isDateInToday(day)
+        let isPayday = viewModel.isPayday(day)
         let isCurrentMonth = viewModel.cal.isDate(day, equalTo: viewModel.selectedDate, toGranularity: .month)
         let dayWorks = viewModel.worksForDate(day)
         let uniqueColors: [Color] = {
@@ -381,6 +386,9 @@ struct WorksCalendarView: View {
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
                     .overlay(isToday ? Circle().stroke(Color.accentColor, lineWidth: 1.5) : nil)
+                    .overlay(alignment: .topTrailing) {
+                        if isPayday { Text("💰").font(.system(size: 11)).offset(x: 4, y: -4) }
+                    }
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

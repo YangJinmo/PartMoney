@@ -30,16 +30,15 @@ final class WorkPresetEditViewModel: ObservableObject {
         func makeTime(hour: Int) -> Date {
             cal.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
         }
-        func splitHM(_ h: Double) -> (Int, Int) { (Int(h), Int((h - Double(Int(h))) * 60).clamped(to: 0 ... 59)) }
 
         if let s = preset {
             name = s.name
             color = s.color
             startTime = s.startTime
             endTime = s.endTime
-            let bk = splitHM(s.breakHours); breakH = bk.0; breakM = bk.1
-            let ot = splitHM(s.overtimeHours); otH = ot.0; otM = ot.1
-            rate = s.rate > 0 ? Self.fmtRate(s.rate) : ""
+            let bk = splitHoursMinutes(s.breakHours); breakH = bk.h; breakM = bk.m
+            let ot = splitHoursMinutes(s.overtimeHours); otH = ot.h; otM = ot.m
+            rate = s.rate > 0 ? formatDecimalInput(s.rate) : ""
             multiplier = String(format: "%g", s.multiplier)
             currency = s.currency
             notes = s.notes
@@ -49,19 +48,42 @@ final class WorkPresetEditViewModel: ObservableObject {
             color = nil
             startTime = makeTime(hour: 9)
             endTime = makeTime(hour: 18)
-            let bk = splitHM(defaults.defaultBreakHours); breakH = bk.0; breakM = bk.1
+            let bk = splitHoursMinutes(defaults.defaultBreakHours); breakH = bk.h; breakM = bk.m
             otH = 0; otM = 0
-            rate = Self.fmtRate(defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : 10030)
+            rate = formatDecimalInput(defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : 10030)
             multiplier = String(format: "%g", defaults.overtimeMultiplier)
             currency = defaults.currency
             notes = ""
         }
     }
 
+    var maxAllowedHours: Int {
+        computeMaxAllowedHours(start: startTime, end: endTime)
+    }
+
+    func clampTimeInputs() {
+        let maxH = maxAllowedHours
+        (breakH, breakM) = clampedHM(h: breakH, m: breakM, toMaxHours: maxH)
+        (otH, otM) = clampedHM(h: otH, m: otM, toMaxHours: maxH)
+    }
+
+    func onStartTimeChanged() {
+        if startTime >= endTime {
+            endTime = Calendar.current.date(byAdding: .hour, value: 1, to: startTime) ?? startTime
+        }
+        clampTimeInputs()
+    }
+
+    func onEndTimeChanged() {
+        let minEnd = Calendar.current.date(byAdding: .minute, value: 1, to: startTime) ?? startTime
+        if endTime <= startTime { endTime = minEnd }
+        clampTimeInputs()
+    }
+
     func onRateChanged() {
         let digits = rate.replacingOccurrences(of: ",", with: "")
         if let num = Double(digits) {
-            let formatted = Self.fmtRate(num)
+            let formatted = formatDecimalInput(num)
             if formatted != rate { rate = formatted }
         }
     }
@@ -88,7 +110,7 @@ final class WorkPresetEditViewModel: ObservableObject {
             endTime: endTime,
             breakHours: Double(breakH) + Double(breakM) / 60,
             overtimeHours: Double(otH) + Double(otM) / 60,
-            rate: Double(rate.replacingOccurrences(of: ",", with: "")) ?? 0,
+            rate: parseDecimalInput(rate),
             multiplier: Double(multiplier) ?? 1.5,
             currency: currency,
             color: color,
@@ -96,13 +118,5 @@ final class WorkPresetEditViewModel: ObservableObject {
         )
         if let existing = existingPreset { entry.id = existing.id }
         return entry
-    }
-
-    static func fmtRate(_ value: Double) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.maximumFractionDigits = 2
-        f.minimumFractionDigits = 0
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 }
