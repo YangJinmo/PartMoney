@@ -11,7 +11,7 @@ struct PresetPickerSheet: View {
     let onSelect: (WorkPreset) -> Void
     let onCreate: (WorkPreset) -> Void
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @State private var showAddPreset = false
 
     private let timeFormatter: DateFormatter = {

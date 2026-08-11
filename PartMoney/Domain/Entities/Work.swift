@@ -145,18 +145,20 @@ struct Work: Identifiable, Codable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = (try? c.decode(UUID.self, forKey: .id)) ?? UUID()
+        // decodeIfPresent (not try?) so a *missing* key defaults gracefully but a
+        // *present-but-malformed* value still throws, surfacing real corruption.
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         date = try c.decode(Date.self, forKey: .date)
         name = try c.decode(String.self, forKey: .name)
         startTime = try c.decode(Date.self, forKey: .startTime)
         endTime = try c.decode(Date.self, forKey: .endTime)
-        breakHours = (try? c.decode(Double.self, forKey: .breakHours)) ?? 0
-        rate = (try? c.decode(Double.self, forKey: .rate)) ?? 0
-        currency = (try? c.decode(WorkCurrency.self, forKey: .currency)) ?? .krw
-        otHours = (try? c.decode(Double.self, forKey: .otHours)) ?? 0
-        otMultiplier = (try? c.decode(Double.self, forKey: .otMultiplier)) ?? 1.5
-        memo = (try? c.decode(String.self, forKey: .memo)) ?? ""
-        workColor = (try? c.decode(WorkColor.self, forKey: .workColor)) ?? .green
+        breakHours = try c.decodeIfPresent(Double.self, forKey: .breakHours) ?? 0
+        rate = try c.decodeIfPresent(Double.self, forKey: .rate) ?? 0
+        currency = try c.decodeIfPresent(WorkCurrency.self, forKey: .currency) ?? .krw
+        otHours = try c.decodeIfPresent(Double.self, forKey: .otHours) ?? 0
+        otMultiplier = try c.decodeIfPresent(Double.self, forKey: .otMultiplier) ?? 1.5
+        memo = try c.decodeIfPresent(String.self, forKey: .memo) ?? ""
+        workColor = try c.decodeIfPresent(WorkColor.self, forKey: .workColor) ?? .green
     }
 
     var totalWorkHours: Double {

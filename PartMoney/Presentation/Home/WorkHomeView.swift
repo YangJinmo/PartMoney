@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct WorkHomeView: View {
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @StateObject private var viewModel: WorkHomeViewModel
 
     init(container: AppDIContainer) {

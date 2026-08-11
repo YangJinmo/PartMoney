@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct WorksCalendarView: View {
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @StateObject private var viewModel: WorksCalendarViewModel
     private let container: AppDIContainer
 

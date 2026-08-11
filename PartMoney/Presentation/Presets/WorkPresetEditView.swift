@@ -9,7 +9,7 @@ struct WorkPresetEditView: View {
     let onSave: (WorkPreset) -> Void
     var onDelete: (() -> Void)?
 
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: WorkPresetEditViewModel
 

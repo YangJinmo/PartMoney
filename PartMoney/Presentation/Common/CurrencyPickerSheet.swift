@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CurrencyPickerSheet: View {
     @Binding var selected: WorkCurrency
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

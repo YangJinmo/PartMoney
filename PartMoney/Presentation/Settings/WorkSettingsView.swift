@@ -6,8 +6,8 @@
 import SwiftUI
 
 struct WorkSettingsView: View {
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
-    @AppStorage(kAppTintColorKey) private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.tintColor) private var tintRaw: String = WorkColor.green.rawValue
     @StateObject private var viewModel: WorkSettingsViewModel
     @FocusState private var isAnyFieldFocused: Bool
 

@@ -93,10 +93,19 @@ final class WorkSettingsViewModel: ObservableObject {
 
     private func reschedulePaydayReminder() {
         guard settings.enablePaydayTracking, settings.paydayReminder,
-              let next = PaydayCalculator.nextPayday(onOrAfter: Date(), settings: settings)
+              var next = PaydayCalculator.nextPayday(onOrAfter: Date(), settings: settings)
         else {
             notificationScheduler.cancelPaydayReminders()
             return
+        }
+        // nextPayday() only compares whole days, so it can return "today" even after
+        // this morning's 8am reminder time has already passed — roll forward to the
+        // following occurrence so we don't hand the scheduler an already-elapsed trigger.
+        let cal = Calendar.current
+        if cal.isDateInToday(next),
+           let eightAM = cal.date(bySettingHour: 8, minute: 0, second: 0, of: next), eightAM <= Date() {
+            let tomorrow = cal.date(byAdding: .day, value: 1, to: next) ?? next
+            next = PaydayCalculator.nextPayday(onOrAfter: tomorrow, settings: settings) ?? next
         }
         notificationScheduler.schedulePaydayReminder(on: next)
     }

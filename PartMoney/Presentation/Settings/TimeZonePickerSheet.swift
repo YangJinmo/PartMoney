@@ -9,7 +9,7 @@ struct TimeZonePickerSheet: View {
     @Binding var selected: String
     var onSelect: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @State private var searchText: String = ""
 
     private var allIdentifiers: [String] { TimeZone.knownTimeZoneIdentifiers.sorted() }

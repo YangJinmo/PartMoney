@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     let container: AppDIContainer
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @State private var selectedTab: Int = 1
     @ObservedObject private var dataIntegrityReporter: DataIntegrityReporter
 

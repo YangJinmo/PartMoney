@@ -16,14 +16,8 @@ enum AppLanguage: String {
 
 // MARK: - Localization Helper
 
-/// UserDefaults key for language preference
-let kAppLanguageKey = "shiftAppLanguage"
-
-/// UserDefaults key for the app's accent/tint color preference
-let kAppTintColorKey = "appTintColor"
-
 /// Returns English or Korean string based on current language setting
 func ls(_ en: String, _ ko: String) -> String {
-    let lang = UserDefaults.standard.string(forKey: kAppLanguageKey) ?? "en"
+    let lang = UserDefaults.standard.string(forKey: UserDefaultsKey.language) ?? "en"
     return lang == "ko" ? ko : en
 }

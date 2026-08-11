@@ -8,7 +8,7 @@ import SwiftUI
 struct WorkDetailView: View {
     let onResult: (WorkDetailResult) -> Void
 
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: WorkDetailViewModel
     private let container: AppDIContainer

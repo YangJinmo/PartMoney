@@ -8,7 +8,7 @@ import SwiftUI
 struct AddEditWorkView: View {
     let onSave: (Work) -> Void
 
-    @AppStorage(kAppLanguageKey) private var appLanguage: String = "en"
+    @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: AddEditWorkViewModel
     private let container: AppDIContainer

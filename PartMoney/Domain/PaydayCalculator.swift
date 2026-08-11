@@ -29,9 +29,14 @@ enum PaydayCalculator {
         case .fortnightly:
             guard calendar.component(.weekday, from: date) == calendarWeekday(fromMondayIndexed: settings.paydayDayOfWeek)
             else { return false }
-            // No stored anchor date for "which week is on" — use ISO week-of-year parity
-            // as a deterministic, reasonable every-other-week pattern.
-            return calendar.component(.weekOfYear, from: date) % 2 == 0
+            // Parity is measured as a day-count from a fixed anchor date, not the
+            // calendar's ISO week number — weekOfYear resets at each year boundary,
+            // which would otherwise misfire the every-other-week pattern near New Year's.
+            let anchorDay = calendar.startOfDay(for: settings.paydayAnchorDate)
+            let targetDay = calendar.startOfDay(for: date)
+            let daysBetween = calendar.dateComponents([.day], from: anchorDay, to: targetDay).day ?? 0
+            // Both dates share the same weekday (checked above), so this is always a multiple of 7.
+            return (daysBetween / 7) % 2 == 0
         }
     }
 

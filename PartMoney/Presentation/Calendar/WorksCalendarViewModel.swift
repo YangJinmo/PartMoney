@@ -26,6 +26,7 @@ final class WorksCalendarViewModel: ObservableObject {
     @Published var selectedDate: Date = Date()
     @Published var weekAnchor: Date = Date() // week navigation anchor, separate from selectedDate
     @Published private(set) var works: [Work] = []
+    @Published private(set) var settings: WorkSettings = WorkSettings()
     @Published var addingWork: Bool = false
     @Published var detailWork: Work? = nil
     @Published var showMonthYearPicker: Bool = false
@@ -44,15 +45,16 @@ final class WorksCalendarViewModel: ObservableObject {
     }
 
     var weekStartsOnSunday: Bool {
-        settingsUseCase.fetchSettings().weekStartsOnSunday
+        settings.weekStartsOnSunday
     }
 
     func isPayday(_ date: Date) -> Bool {
-        PaydayCalculator.isPayday(date, settings: settingsUseCase.fetchSettings(), calendar: cal)
+        PaydayCalculator.isPayday(date, settings: settings, calendar: cal)
     }
 
     func refresh() {
         works = worksUseCase.fetchWorks()
+        settings = settingsUseCase.fetchSettings()
     }
 
     func worksForDate(_ date: Date) -> [Work] {
@@ -81,7 +83,6 @@ final class WorksCalendarViewModel: ObservableObject {
     }
 
     private func rescheduleReminder(for work: Work) {
-        let settings = settingsUseCase.fetchSettings()
         guard settings.enableNotifications else {
             notificationScheduler.cancelWorkReminder(for: work.id)
             return
