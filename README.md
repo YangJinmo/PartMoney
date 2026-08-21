@@ -1,5 +1,7 @@
 # PartMoney
 
+[![CI](https://github.com/YangJinmo/PartMoney/actions/workflows/ci.yml/badge.svg)](https://github.com/YangJinmo/PartMoney/actions/workflows/ci.yml)
+
 A SwiftUI app for part-time workers to log shifts, track pay, and stay on top of payday — built with Clean Architecture, MVVM, and zero third-party dependencies.
 
 ## Features
