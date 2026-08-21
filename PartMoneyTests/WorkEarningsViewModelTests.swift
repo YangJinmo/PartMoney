@@ -1,0 +1,85 @@
+//
+//  WorkEarningsViewModelTests.swift
+//  PartMoneyTests
+//
+
+import Foundation
+import Testing
+@testable import PartMoney
+
+@MainActor
+struct WorkEarningsViewModelTests {
+    private var cal: Calendar { Calendar.current }
+
+    private func makeWork(date: Date, rate: Double = 10000, otHours: Double = 0) -> Work {
+        let start = cal.date(bySettingHour: 9, minute: 0, second: 0, of: date)!
+        let end = cal.date(bySettingHour: 18, minute: 0, second: 0, of: date)!
+        return Work(date: start, name: "Shift", startTime: start, endTime: end,
+                    breakHours: 1, rate: rate, currency: .krw,
+                    otHours: otHours, otMultiplier: 1.5, memo: "")
+    }
+
+    private func makeViewModel(works: [Work] = []) -> WorkEarningsViewModel {
+        let repo = FakeWorksRepository()
+        repo.works = works
+        return WorkEarningsViewModel(worksUseCase: DefaultWorksUseCase(repository: repo))
+    }
+
+    @Test func initRefreshesWorksFromUseCase() {
+        let vm = makeViewModel(works: [makeWork(date: Date())])
+        #expect(vm.works.count == 1)
+    }
+
+    @Test func periodShiftsExcludesWorkOutsideCurrentMonth() {
+        let inMonth = makeWork(date: Date())
+        let twoMonthsAgo = makeWork(date: cal.date(byAdding: .month, value: -2, to: Date())!)
+        let vm = makeViewModel(works: [inMonth, twoMonthsAgo])
+        vm.period = .monthly
+        vm.anchorDate = Date()
+
+        #expect(vm.periodShifts.map(\.id) == [inMonth.id])
+    }
+
+    @Test func totalsSumHoursAndPayAcrossPeriodShifts() {
+        let a = makeWork(date: Date(), rate: 10000, otHours: 1)
+        let b = makeWork(date: Date(), rate: 8000, otHours: 0)
+        let vm = makeViewModel(works: [a, b])
+        vm.period = .monthly
+        vm.anchorDate = Date()
+
+        let expectedHours = a.totalWorkHours + b.totalWorkHours
+        let expectedPay = a.estimatedEarnings + b.estimatedEarnings
+        #expect(vm.totalHours == expectedHours)
+        #expect(vm.totalPay == expectedPay)
+    }
+
+    @Test func stepAnchorMonthlyAdvancesOneCalendarMonth() {
+        let vm = makeViewModel()
+        vm.period = .monthly
+        let start = cal.date(from: DateComponents(year: 2026, month: 3, day: 15))!
+        vm.anchorDate = start
+
+        vm.stepAnchor(by: 1)
+
+        let expected = cal.date(byAdding: .month, value: 1, to: start)!
+        #expect(cal.isDate(vm.anchorDate, inSameDayAs: expected))
+    }
+
+    @Test func payStringReturnsDashWhenNoShiftsInPeriod() {
+        let vm = makeViewModel()
+        #expect(vm.payString(0) == "-")
+    }
+
+    @Test func dailyGroupsGroupsWorksBySameCalendarDay() {
+        let today = Date()
+        let sameDayA = makeWork(date: today)
+        let sameDayB = makeWork(date: today)
+        let vm = makeViewModel(works: [sameDayA, sameDayB])
+        vm.period = .monthly
+        vm.anchorDate = today
+
+        let groups = vm.dailyGroups
+        #expect(groups.count == 1)
+        #expect(groups.first?.works.count == 2)
+    }
+}
