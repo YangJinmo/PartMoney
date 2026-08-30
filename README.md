@@ -4,6 +4,8 @@
 
 A SwiftUI app for part-time workers to log shifts, track pay, and stay on top of payday — built with Clean Architecture, MVVM, and zero third-party dependencies.
 
+![PartMoney screenshots](docs/screenshot.png)
+
 ## Features
 
 - **Calendar-based shift logging** — month/week/day views, color-coded shifts
