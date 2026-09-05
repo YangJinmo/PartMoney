@@ -15,6 +15,7 @@ final class AppDIContainer {
     let settingsUseCase: SettingsUseCase
     let notificationScheduler: NotificationScheduling
     let entitlementRepository: EntitlementRepository
+    let versionCheckUseCase: VersionCheckUseCase
 
     init() {
         let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
@@ -26,6 +27,7 @@ final class AppDIContainer {
         )
         settingsUseCase = DefaultSettingsUseCase(repository: DefaultSettingsRepository(storage: storage))
         notificationScheduler = LocalNotificationScheduler()
+        versionCheckUseCase = DefaultVersionCheckUseCase(repository: RemoteVersionCheckRepository())
     }
 
     // MARK: - ViewModel Factories
@@ -63,5 +65,9 @@ final class AppDIContainer {
     func makeWorkSettingsViewModel() -> WorkSettingsViewModel {
         WorkSettingsViewModel(settingsUseCase: settingsUseCase, worksUseCase: worksUseCase,
                                notificationScheduler: notificationScheduler)
+    }
+
+    func makeAppUpdateViewModel() -> AppUpdateViewModel {
+        AppUpdateViewModel(useCase: versionCheckUseCase)
     }
 }

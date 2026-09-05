@@ -39,6 +39,18 @@ final class FakeSettingsRepository: SettingsRepository {
     }
 }
 
+struct FakeNetworkError: Error {}
+
+final class FakeVersionCheckRepository: VersionCheckRepository {
+    var result: Result<AppVersionInfo, Error> = .success(
+        AppVersionInfo(latestVersion: "1.0", minimumSupportedVersion: "1.0", message: "", storeUrl: "")
+    )
+
+    func fetchVersionInfo() async throws -> AppVersionInfo {
+        try result.get()
+    }
+}
+
 final class FakeNotificationScheduler: NotificationScheduling {
     private(set) var authorizationRequested = false
     private(set) var scheduledWorkReminders: [UUID: Int] = [:]

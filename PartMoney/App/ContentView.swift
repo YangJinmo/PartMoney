@@ -12,10 +12,16 @@ struct ContentView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @State private var selectedTab: Int = 1
     @ObservedObject private var dataIntegrityReporter: DataIntegrityReporter
+    @StateObject private var updateViewModel: AppUpdateViewModel
+    @State private var showForceUpdate = false
+    @State private var showOptionalUpdate = false
+    @State private var pendingUpdateInfo: AppVersionInfo?
+    @Environment(\.openURL) private var openURL
 
     init(container: AppDIContainer) {
         self.container = container
         _dataIntegrityReporter = ObservedObject(wrappedValue: container.dataIntegrityReporter)
+        _updateViewModel = StateObject(wrappedValue: container.makeAppUpdateViewModel())
     }
 
     var body: some View {
@@ -60,6 +66,37 @@ struct ContentView: View {
             Button(ls("OK", "확인")) { dataIntegrityReporter.message = nil }
         } message: {
             Text(dataIntegrityReporter.message ?? "")
+        }
+        .task {
+            await updateViewModel.checkVersion()
+            switch updateViewModel.result {
+            case .updateRequired(let info):
+                pendingUpdateInfo = info
+                showForceUpdate = true
+            case .updateAvailable(let info):
+                pendingUpdateInfo = info
+                showOptionalUpdate = true
+            case .upToDate, .failed:
+                break
+            }
+        }
+        .fullScreenCover(isPresented: $showForceUpdate) {
+            if let info = pendingUpdateInfo {
+                ForceUpdateView(info: info)
+                    .interactiveDismissDisabled(true)
+            }
+        }
+        .alert(
+            ls("Update Available", "업데이트가 있습니다"),
+            isPresented: $showOptionalUpdate,
+            presenting: pendingUpdateInfo
+        ) { info in
+            Button(ls("Update", "업데이트")) {
+                if let url = URL(string: info.storeUrl) { openURL(url) }
+            }
+            Button(ls("Later", "나중에"), role: .cancel) {}
+        } message: { info in
+            Text(info.message.isEmpty ? ls("A new version is available.", "새로운 버전이 있습니다.") : info.message)
         }
     }
 }
