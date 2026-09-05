@@ -14,11 +14,16 @@ final class AppDIContainer {
     let presetsUseCase: WorkPresetsUseCase
     let settingsUseCase: SettingsUseCase
     let notificationScheduler: NotificationScheduling
+    let entitlementRepository: EntitlementRepository
 
     init() {
         let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
         worksUseCase = DefaultWorksUseCase(repository: DefaultWorksRepository(storage: storage))
-        presetsUseCase = DefaultWorkPresetsUseCase(repository: DefaultWorkPresetsRepository(storage: storage))
+        entitlementRepository = DefaultEntitlementRepository(storage: storage)
+        presetsUseCase = DefaultWorkPresetsUseCase(
+            repository: DefaultWorkPresetsRepository(storage: storage),
+            entitlementRepository: entitlementRepository
+        )
         settingsUseCase = DefaultSettingsUseCase(repository: DefaultSettingsRepository(storage: storage))
         notificationScheduler = LocalNotificationScheduler()
     }

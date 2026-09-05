@@ -21,6 +21,12 @@ final class FakeWorkPresetsRepository: WorkPresetsRepository {
     func save(_ presets: [WorkPreset]) { self.presets = presets }
 }
 
+final class FakeEntitlementRepository: EntitlementRepository {
+    var unlimitedPresetsUnlocked = false
+    func hasUnlimitedPresets() -> Bool { unlimitedPresetsUnlocked }
+    func unlockUnlimitedPresets() { unlimitedPresetsUnlocked = true }
+}
+
 final class FakeSettingsRepository: SettingsRepository {
     var settings = WorkSettings()
     private(set) var resetCalled = false

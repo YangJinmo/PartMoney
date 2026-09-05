@@ -74,9 +74,16 @@ final class AddEditWorkViewModel: ObservableObject {
     var hasPresets: Bool { !presets.isEmpty }
 
     /// Saves a newly created preset (from the "no presets yet" flow) and applies it to this form.
+    /// If the free preset limit has been reached, the values are still applied to today's
+    /// entry, but the preset isn't kept for reuse — the user is told why.
     func addPreset(_ preset: WorkPreset) {
-        presetsUseCase.save(preset)
         applyPreset(preset)
+        if !presetsUseCase.save(preset) {
+            showToast(ls(
+                "Free preset limit reached — upgrade in Presets to save this as reusable",
+                "무료 프리셋 한도에 도달했습니다 — 프리셋 화면에서 업그레이드하면 저장할 수 있어요"
+            ))
+        }
     }
 
     var maxAllowedHours: Int {

@@ -25,7 +25,10 @@ struct AddEditWorkViewModelTests {
         let settingsRepo = FakeSettingsRepository()
         settingsRepo.settings = settings
         let settingsUseCase = DefaultSettingsUseCase(repository: settingsRepo)
-        let presetsUseCase = DefaultWorkPresetsUseCase(repository: FakeWorkPresetsRepository())
+        let presetsUseCase = DefaultWorkPresetsUseCase(
+            repository: FakeWorkPresetsRepository(),
+            entitlementRepository: FakeEntitlementRepository()
+        )
         return AddEditWorkViewModel(date: date, work: work, defaultName: "", settingsUseCase: settingsUseCase, presetsUseCase: presetsUseCase)
     }
 

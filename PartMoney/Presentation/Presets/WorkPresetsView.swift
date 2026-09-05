@@ -26,7 +26,7 @@ struct WorkPresetsView: View {
                 Text(ls("Work Presets", "근무 프리셋"))
                     .font(.title2).fontWeight(.bold)
                 Spacer()
-                Button { viewModel.addingPreset = true } label: {
+                Button { viewModel.onAddTapped() } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(Color.accentColor)
@@ -74,6 +74,11 @@ struct WorkPresetsView: View {
             }, onDelete: {
                 viewModel.delete(preset)
             })
+        }
+        .sheet(isPresented: $viewModel.showPaywall) {
+            PaywallView(freeLimit: viewModel.freePresetLimit) {
+                container.entitlementRepository.unlockUnlimitedPresets()
+            }
         }
     }
 
