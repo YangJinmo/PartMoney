@@ -2,16 +2,20 @@
 //  PaywallView.swift
 //  PartMoney
 //
-//  Shown when a user hits the free work-preset limit. `onUpgrade` currently
-//  unlocks the entitlement directly (see DefaultEntitlementRepository) — it
-//  will be replaced by a real StoreKit purchase call once IAP is wired up.
+//  Shown when a user hits the free work-preset limit. Purchase and restore go
+//  through PaywallViewModel -> EntitlementRepository (StoreKit 2).
 //
 
 import SwiftUI
 
 struct PaywallView: View {
     let freeLimit: Int
-    let onUpgrade: () -> Void
+    @StateObject private var viewModel: PaywallViewModel
+
+    init(freeLimit: Int, viewModel: PaywallViewModel) {
+        self.freeLimit = freeLimit
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
 
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @Environment(\.dismiss) private var dismiss
@@ -40,17 +44,33 @@ struct PaywallView: View {
 
                 Spacer()
 
-                Button {
-                    onUpgrade()
-                    dismiss()
-                } label: {
-                    Text(ls("Upgrade", "업그레이드"))
+                VStack(spacing: 12) {
+                    Button {
+                        Task { await viewModel.purchase() }
+                    } label: {
+                        Group {
+                            if viewModel.isWorking {
+                                ProgressView().tint(.white)
+                            } else {
+                                Text(upgradeTitle)
+                            }
+                        }
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Color.accentColor)
                         .cornerRadius(12)
+                    }
+                    .disabled(viewModel.isWorking || viewModel.price == nil)
+
+                    Button {
+                        Task { await viewModel.restore() }
+                    } label: {
+                        Text(ls("Restore Purchases", "구매 복원"))
+                            .font(.subheadline)
+                    }
+                    .disabled(viewModel.isWorking)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
@@ -62,6 +82,22 @@ struct PaywallView: View {
                     Button(ls("Close", "닫기")) { dismiss() }
                 }
             }
+            .task { await viewModel.loadPrice() }
+            .onChange(of: viewModel.isUnlocked) { _, unlocked in
+                if unlocked { dismiss() }
+            }
+            .alert(ls("Notice", "알림"),
+                   isPresented: Binding(get: { viewModel.message != nil },
+                                        set: { if !$0 { viewModel.message = nil } })) {
+                Button(ls("OK", "확인"), role: .cancel) {}
+            } message: {
+                Text(viewModel.message ?? "")
+            }
         }
+    }
+
+    private var upgradeTitle: String {
+        guard let price = viewModel.price else { return ls("Upgrade", "업그레이드") }
+        return ls("Upgrade · \(price)", "업그레이드 · \(price)")
     }
 }

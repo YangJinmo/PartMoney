@@ -20,7 +20,7 @@ final class AppDIContainer {
     init() {
         let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
         worksUseCase = DefaultWorksUseCase(repository: DefaultWorksRepository(storage: storage))
-        entitlementRepository = DefaultEntitlementRepository(storage: storage)
+        entitlementRepository = StoreKitEntitlementRepository(storage: storage)
         presetsUseCase = DefaultWorkPresetsUseCase(
             repository: DefaultWorkPresetsRepository(storage: storage),
             entitlementRepository: entitlementRepository
@@ -65,6 +65,10 @@ final class AppDIContainer {
     func makeWorkSettingsViewModel() -> WorkSettingsViewModel {
         WorkSettingsViewModel(settingsUseCase: settingsUseCase, worksUseCase: worksUseCase,
                                notificationScheduler: notificationScheduler)
+    }
+
+    func makePaywallViewModel() -> PaywallViewModel {
+        PaywallViewModel(entitlementRepository: entitlementRepository)
     }
 
     func makeAppUpdateViewModel() -> AppUpdateViewModel {

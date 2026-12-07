@@ -1,0 +1,24 @@
+{
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Add unlimited work presets",
+          "displayName" : "Unlimited Presets",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.zzimss.PartMoney.unlimitedPresets",
+      "referenceName" : "Unlimited Presets",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {},
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}
