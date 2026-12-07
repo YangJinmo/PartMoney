@@ -64,7 +64,7 @@ final class AppDIContainer {
 
     func makeWorkSettingsViewModel() -> WorkSettingsViewModel {
         WorkSettingsViewModel(settingsUseCase: settingsUseCase, worksUseCase: worksUseCase,
-                               notificationScheduler: notificationScheduler)
+                               presetsUseCase: presetsUseCase, notificationScheduler: notificationScheduler)
     }
 
     func makePaywallViewModel() -> PaywallViewModel {

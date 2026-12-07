@@ -13,7 +13,7 @@ struct WorkSettingsView: View {
     @FocusState private var isAnyFieldFocused: Bool
     private let container: AppDIContainer
 
-    @State private var showResetConfirm = false
+    @State private var showResetSheet = false
     @State private var showCurrencyPicker = false
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
@@ -356,10 +356,10 @@ struct WorkSettingsView: View {
                 // MARK: Data Management
 
                 settingsSection(icon: "trash", title: ls("Data Management", "데이터 관리")) {
-                    Button { showResetConfirm = true } label: {
+                    Button { showResetSheet = true } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "arrow.counterclockwise")
-                            Text(ls("Reset All Data (Clean Slate)", "모든 데이터 초기화")).fontWeight(.semibold)
+                            Text(ls("Reset Data", "데이터 초기화")).fontWeight(.semibold)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -405,14 +405,8 @@ struct WorkSettingsView: View {
             PaywallView(freeLimit: container.presetsUseCase.freePresetLimit,
                         viewModel: container.makePaywallViewModel())
         }
-        .alert(ls("Delete all data?", "모든 데이터를 삭제하시겠습니까?"),
-               isPresented: $showResetConfirm) {
-            Button(ls("Delete All", "모두 삭제"), role: .destructive) {
-                viewModel.resetAll()
-            }
-            Button(ls("Cancel", "취소"), role: .cancel) {}
-        } message: {
-            Text(ls("This action cannot be undone.", "이 작업은 되돌릴 수 없습니다."))
+        .sheet(isPresented: $showResetSheet) {
+            DataResetSheet(count: viewModel.count(of:)) { viewModel.reset($0) }
         }
         .sheet(isPresented: $showCurrencyPicker) {
             CurrencyPickerSheet(selected: $viewModel.settings.currency)

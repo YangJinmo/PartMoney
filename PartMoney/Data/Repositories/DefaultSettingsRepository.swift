@@ -20,9 +20,7 @@ final class DefaultSettingsRepository: SettingsRepository {
         storage.save(settings, forKey: UserDefaultsKey.settings)
     }
 
-    func resetAll() {
+    func reset() {
         storage.remove(forKey: UserDefaultsKey.settings)
-        // Reset-all also clears logged works, matching the legacy WorkSettingsStore.reset() behavior.
-        storage.remove(forKey: UserDefaultsKey.works)
     }
 }

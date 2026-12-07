@@ -17,11 +17,14 @@ struct WorkSettingsViewModelTests {
 
     private func makeViewModel(settingsRepo: FakeSettingsRepository = FakeSettingsRepository(),
                                 worksRepo: FakeWorksRepository = FakeWorksRepository(),
-                                scheduler: FakeNotificationScheduler = FakeNotificationScheduler())
+                                scheduler: FakeNotificationScheduler = FakeNotificationScheduler(),
+                                presetsRepo: FakeWorkPresetsRepository = FakeWorkPresetsRepository())
         -> (WorkSettingsViewModel, FakeSettingsRepository, FakeWorksRepository, FakeNotificationScheduler) {
         let vm = WorkSettingsViewModel(
             settingsUseCase: DefaultSettingsUseCase(repository: settingsRepo),
             worksUseCase: DefaultWorksUseCase(repository: worksRepo),
+            presetsUseCase: DefaultWorkPresetsUseCase(repository: presetsRepo,
+                                                      entitlementRepository: FakeEntitlementRepository()),
             notificationScheduler: scheduler
         )
         return (vm, settingsRepo, worksRepo, scheduler)
@@ -87,17 +90,82 @@ struct WorkSettingsViewModelTests {
         #expect(vm.savedToast == true)
     }
 
-    @Test func resetAllRestoresDefaultsAndCancelsAllReminders() {
-        let repo = FakeSettingsRepository()
-        repo.settings.defaultHourlyRate = 99999
-        let (vm, _, _, scheduler) = makeViewModel(settingsRepo: repo)
+    private struct ResetFixture {
+        let vm: WorkSettingsViewModel
+        let settings: FakeSettingsRepository
+        let works: FakeWorksRepository
+        let presets: FakeWorkPresetsRepository
+        let scheduler: FakeNotificationScheduler
+    }
 
-        vm.resetAll()
+    private func makeResetFixture() -> ResetFixture {
+        let settingsRepo = FakeSettingsRepository()
+        settingsRepo.settings.defaultHourlyRate = 99999
+        let worksRepo = FakeWorksRepository()
+        worksRepo.works = [makeWork(startTime: Date())]
+        let presetsRepo = FakeWorkPresetsRepository()
+        presetsRepo.presets = [WorkPreset(name: "P", startTime: Date(), endTime: Date(), breakHours: 0,
+                                          overtimeHours: 0, rate: 10000, multiplier: 1.5,
+                                          currency: .krw, color: .green, notes: "")]
+        let (vm, _, _, scheduler) = makeViewModel(settingsRepo: settingsRepo, worksRepo: worksRepo,
+                                                  presetsRepo: presetsRepo)
+        return ResetFixture(vm: vm, settings: settingsRepo, works: worksRepo,
+                            presets: presetsRepo, scheduler: scheduler)
+    }
 
-        #expect(repo.resetCalled)
-        #expect(vm.settings.defaultHourlyRate == WorkSettings().defaultHourlyRate)
-        #expect(vm.rateInput == formatDecimalInput(WorkSettings().defaultHourlyRate))
-        #expect(scheduler.allWorkRemindersCancelled)
-        #expect(scheduler.paydayRemindersCancelled)
+    @Test func countReportsStoredWorksAndPresetsButNotSettings() {
+        let f = makeResetFixture()
+
+        #expect(f.vm.count(of: .works) == 1)
+        #expect(f.vm.count(of: .presets) == 1)
+        #expect(f.vm.count(of: .settings) == nil)
+    }
+
+    @Test func resettingWorksDeletesOnlyWorksAndTheirReminders() {
+        let f = makeResetFixture()
+
+        f.vm.reset([.works])
+
+        #expect(f.works.works.isEmpty)
+        #expect(f.presets.presets.count == 1)
+        #expect(!f.settings.resetCalled)
+        #expect(f.scheduler.allWorkRemindersCancelled)
+        #expect(!f.scheduler.paydayRemindersCancelled)
+    }
+
+    @Test func resettingPresetsDeletesOnlyPresets() {
+        let f = makeResetFixture()
+
+        f.vm.reset([.presets])
+
+        #expect(f.presets.presets.isEmpty)
+        #expect(f.works.works.count == 1)
+        #expect(!f.settings.resetCalled)
+        #expect(!f.scheduler.allWorkRemindersCancelled)
+        #expect(!f.scheduler.paydayRemindersCancelled)
+    }
+
+    @Test func resettingSettingsRestoresDefaultsAndCancelsRemindersButKeepsData() {
+        let f = makeResetFixture()
+
+        f.vm.reset([.settings])
+
+        #expect(f.settings.resetCalled)
+        #expect(f.vm.settings.defaultHourlyRate == WorkSettings().defaultHourlyRate)
+        #expect(f.vm.rateInput == formatDecimalInput(WorkSettings().defaultHourlyRate))
+        #expect(f.scheduler.allWorkRemindersCancelled)
+        #expect(f.scheduler.paydayRemindersCancelled)
+        #expect(f.works.works.count == 1)
+        #expect(f.presets.presets.count == 1)
+    }
+
+    @Test func resettingEverythingClearsAllThreeCategories() {
+        let f = makeResetFixture()
+
+        f.vm.reset(Set(DataResetItem.allCases))
+
+        #expect(f.works.works.isEmpty)
+        #expect(f.presets.presets.isEmpty)
+        #expect(f.settings.resetCalled)
     }
 }

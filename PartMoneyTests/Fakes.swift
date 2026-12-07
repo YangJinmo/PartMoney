@@ -49,7 +49,7 @@ final class FakeSettingsRepository: SettingsRepository {
 
     func fetchSettings() -> WorkSettings { settings }
     func save(_ settings: WorkSettings) { self.settings = settings }
-    func resetAll() {
+    func reset() {
         resetCalled = true
         settings = WorkSettings()
     }

@@ -10,7 +10,7 @@ import Foundation
 protocol SettingsUseCase {
     func fetchSettings() -> WorkSettings
     func save(_ settings: WorkSettings)
-    func resetAll()
+    func reset()
 }
 
 final class DefaultSettingsUseCase: SettingsUseCase {
@@ -28,7 +28,7 @@ final class DefaultSettingsUseCase: SettingsUseCase {
         repository.save(settings)
     }
 
-    func resetAll() {
-        repository.resetAll()
+    func reset() {
+        repository.reset()
     }
 }
