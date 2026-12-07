@@ -24,6 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		E84AF29D30C6DC16008B215A /* PartMoney.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; name = PartMoney.storekit; path = StoreKit/PartMoney.storekit; sourceTree = "<group>"; };
 		E8F83A7D3009F501006193AC /* PartMoney.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PartMoney.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E8F83A8A3009F502006193AC /* PartMoneyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PartMoneyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E8F83A943009F502006193AC /* PartMoneyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PartMoneyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -75,6 +76,7 @@
 		E8F83A743009F501006193AC = {
 			isa = PBXGroup;
 			children = (
+				E84AF29D30C6DC16008B215A /* PartMoney.storekit */,
 				E8F83A7F3009F501006193AC /* PartMoney */,
 				E8F83A8D3009F502006193AC /* PartMoneyTests */,
 				E8F83A973009F502006193AC /* PartMoneyUITests */,

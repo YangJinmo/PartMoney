@@ -23,8 +23,24 @@ final class FakeWorkPresetsRepository: WorkPresetsRepository {
 
 final class FakeEntitlementRepository: EntitlementRepository {
     var unlimitedPresetsUnlocked = false
+    var price: String? = "$2.99"
+    var purchaseResult: Result<PurchaseOutcome, Error> = .success(.purchased)
+    var restoreResult: Result<Bool, Error> = .success(false)
+    private(set) var observingStarted = false
+
     func hasUnlimitedPresets() -> Bool { unlimitedPresetsUnlocked }
-    func unlockUnlimitedPresets() { unlimitedPresetsUnlocked = true }
+    func unlimitedPresetsPrice() async -> String? { price }
+    func purchaseUnlimitedPresets() async throws -> PurchaseOutcome {
+        let outcome = try purchaseResult.get()
+        if outcome == .purchased { unlimitedPresetsUnlocked = true }
+        return outcome
+    }
+    func restorePurchases() async throws -> Bool {
+        let restored = try restoreResult.get()
+        if restored { unlimitedPresetsUnlocked = true }
+        return restored
+    }
+    func startObservingTransactions() { observingStarted = true }
 }
 
 final class FakeSettingsRepository: SettingsRepository {
@@ -33,7 +49,7 @@ final class FakeSettingsRepository: SettingsRepository {
 
     func fetchSettings() -> WorkSettings { settings }
     func save(_ settings: WorkSettings) { self.settings = settings }
-    func resetAll() {
+    func reset() {
         resetCalled = true
         settings = WorkSettings()
     }

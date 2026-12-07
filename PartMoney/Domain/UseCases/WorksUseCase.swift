@@ -11,6 +11,7 @@ protocol WorksUseCase {
     func fetchWorks() -> [Work]
     func save(_ work: Work)
     func delete(_ work: Work)
+    func deleteAll()
 }
 
 final class DefaultWorksUseCase: WorksUseCase {
@@ -38,5 +39,9 @@ final class DefaultWorksUseCase: WorksUseCase {
         var works = repository.fetchWorks()
         works.removeAll { $0.id == work.id }
         repository.save(works)
+    }
+
+    func deleteAll() {
+        repository.save([])
     }
 }

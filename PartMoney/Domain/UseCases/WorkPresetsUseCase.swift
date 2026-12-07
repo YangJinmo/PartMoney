@@ -21,6 +21,7 @@ protocol WorkPresetsUseCase {
     @discardableResult
     func save(_ preset: WorkPreset) -> Bool
     func delete(_ preset: WorkPreset)
+    func deleteAll()
 }
 
 final class DefaultWorkPresetsUseCase: WorkPresetsUseCase {
@@ -60,5 +61,9 @@ final class DefaultWorkPresetsUseCase: WorkPresetsUseCase {
         var presets = repository.fetchPresets()
         presets.removeAll { $0.id == preset.id }
         repository.save(presets)
+    }
+
+    func deleteAll() {
+        repository.save([])
     }
 }

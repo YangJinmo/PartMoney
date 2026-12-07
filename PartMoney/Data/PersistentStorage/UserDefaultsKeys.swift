@@ -2,8 +2,8 @@
 //  UserDefaultsKeys.swift
 //  PartMoney
 //
-//  Single source of truth for UserDefaults keys, so repositories referencing
-//  the same storage slot (e.g. resetAll() clearing works) can't drift apart.
+//  Single source of truth for UserDefaults keys, so code referencing the same
+//  storage slot can't drift apart.
 //
 
 // Plain constants, safe from any thread/actor — explicitly nonisolated since this

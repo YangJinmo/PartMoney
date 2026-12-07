@@ -18,11 +18,14 @@ final class WorkSettingsViewModel: ObservableObject {
 
     private let settingsUseCase: SettingsUseCase
     private let worksUseCase: WorksUseCase
+    private let presetsUseCase: WorkPresetsUseCase
     private let notificationScheduler: NotificationScheduling
 
-    init(settingsUseCase: SettingsUseCase, worksUseCase: WorksUseCase, notificationScheduler: NotificationScheduling) {
+    init(settingsUseCase: SettingsUseCase, worksUseCase: WorksUseCase, presetsUseCase: WorkPresetsUseCase,
+         notificationScheduler: NotificationScheduling) {
         self.settingsUseCase = settingsUseCase
         self.worksUseCase = worksUseCase
+        self.presetsUseCase = presetsUseCase
         self.notificationScheduler = notificationScheduler
         settings = settingsUseCase.fetchSettings()
         loadInputs()
@@ -69,12 +72,31 @@ final class WorkSettingsViewModel: ObservableObject {
         }
     }
 
-    func resetAll() {
-        settingsUseCase.resetAll()
-        settings = WorkSettings()
-        loadInputs()
-        notificationScheduler.cancelAllWorkReminders()
-        notificationScheduler.cancelPaydayReminders()
+    /// Number of stored entries for `item`, or nil where a count has no meaning.
+    func count(of item: DataResetItem) -> Int? {
+        switch item {
+        case .works: return worksUseCase.fetchWorks().count
+        case .presets: return presetsUseCase.fetchPresets().count
+        case .settings: return nil
+        }
+    }
+
+    func reset(_ items: Set<DataResetItem>) {
+        if items.contains(.works) {
+            worksUseCase.deleteAll()
+            notificationScheduler.cancelAllWorkReminders()
+        }
+        if items.contains(.presets) {
+            presetsUseCase.deleteAll()
+        }
+        if items.contains(.settings) {
+            settingsUseCase.reset()
+            settings = WorkSettings()
+            loadInputs()
+            // Default settings have notifications off, so nothing may stay scheduled.
+            notificationScheduler.cancelAllWorkReminders()
+            notificationScheduler.cancelPaydayReminders()
+        }
     }
 
     /// Re-derives every future work's reminder from the current notification settings —

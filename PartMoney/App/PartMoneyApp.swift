@@ -16,6 +16,7 @@ struct PartMoneyApp: App {
         WindowGroup {
             ContentView(container: container)
                 .tint(WorkColor(rawValue: tintRaw)?.color ?? .green)
+                .task { container.entitlementRepository.startObservingTransactions() }
         }
     }
 }

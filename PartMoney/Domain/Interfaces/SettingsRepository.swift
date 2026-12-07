@@ -10,6 +10,6 @@ import Foundation
 protocol SettingsRepository {
     func fetchSettings() -> WorkSettings
     func save(_ settings: WorkSettings)
-    /// Clears both settings and logged works — used by "Reset All Data".
-    func resetAll()
+    /// Restores default settings. Works and presets are untouched.
+    func reset()
 }
