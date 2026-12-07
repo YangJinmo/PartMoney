@@ -19,6 +19,10 @@ final class PaywallViewModel: ObservableObject {
         self.entitlementRepository = entitlementRepository
     }
 
+    func refreshStatus() {
+        isUnlocked = entitlementRepository.hasUnlimitedPresets()
+    }
+
     func loadPrice() async {
         price = await entitlementRepository.unlimitedPresetsPrice()
     }

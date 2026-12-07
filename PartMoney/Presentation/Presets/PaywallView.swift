@@ -23,26 +23,43 @@ struct PaywallView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Spacer()
+                ScrollView {
+                    VStack(spacing: 20) {
+                        Image(systemName: "list.bullet.rectangle.portrait")
+                            .font(.system(size: 48))
+                            .foregroundColor(.accentColor)
+                            .padding(.top, 40)
 
-                Image(systemName: "list.bullet.rectangle.portrait")
-                    .font(.system(size: 48))
-                    .foregroundColor(.accentColor)
+                        Text(ls("Unlock Unlimited Presets", "무제한 프리셋 잠금 해제"))
+                            .font(.title2)
+                            .fontWeight(.bold)
 
-                Text(ls("Unlock Unlimited Presets", "무제한 프리셋 잠금 해제"))
-                    .font(.title2)
-                    .fontWeight(.bold)
+                        Text(ls(
+                            "The free plan includes up to \(freeLimit) work presets. Upgrade to add as many as you need.",
+                            "무료 플랜은 근무 프리셋을 최대 \(freeLimit)개까지 만들 수 있어요. 업그레이드하면 개수 제한 없이 추가할 수 있습니다."
+                        ))
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
 
-                Text(ls(
-                    "The free plan includes up to \(freeLimit) work presets. Upgrade to add as many as you need.",
-                    "무료 플랜은 근무 프리셋을 최대 \(freeLimit)개까지 만들 수 있어요. 업그레이드하면 개수 제한 없이 추가할 수 있습니다."
-                ))
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-
-                Spacer()
+                        VStack(alignment: .leading, spacing: 14) {
+                            detailRow("creditcard", ls(
+                                "One-time purchase. Not a subscription, so there's no auto-renewal and nothing to cancel.",
+                                "한 번만 결제해요. 구독이 아니라서 자동 결제가 없고 해지할 것도 없어요."
+                            ))
+                            detailRow("tray.full", ls(
+                                "If the purchase is refunded, presets you already made are not deleted. Only adding new ones beyond \(freeLimit) is limited.",
+                                "환불하더라도 이미 만든 프리셋은 삭제되지 않아요. \(freeLimit)개를 넘는 새 프리셋 추가만 제한됩니다."
+                            ))
+                            detailRow("arrow.clockwise", ls(
+                                "Restore the purchase with the same Apple ID. Preset data stays on this device and isn't restored.",
+                                "같은 Apple ID로 구매를 복원할 수 있어요. 프리셋 데이터는 기기에만 저장되어 복원되지 않아요."
+                            ))
+                        }
+                        .padding(.top, 8)
+                    }
+                    .padding(.horizontal, 32)
+                }
 
                 VStack(spacing: 12) {
                     Button {
@@ -93,6 +110,17 @@ struct PaywallView: View {
             } message: {
                 Text(viewModel.message ?? "")
             }
+        }
+    }
+
+    private func detailRow(_ icon: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .foregroundColor(.accentColor)
+                .frame(width: 24)
+            Text(text)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

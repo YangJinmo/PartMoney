@@ -9,15 +9,20 @@ struct WorkSettingsView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @AppStorage(UserDefaultsKey.tintColor) private var tintRaw: String = WorkColor.green.rawValue
     @StateObject private var viewModel: WorkSettingsViewModel
+    @StateObject private var purchaseViewModel: PaywallViewModel
     @FocusState private var isAnyFieldFocused: Bool
+    private let container: AppDIContainer
 
     @State private var showResetConfirm = false
     @State private var showCurrencyPicker = false
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
+    @State private var showPaywall = false
 
     init(container: AppDIContainer) {
+        self.container = container
         _viewModel = StateObject(wrappedValue: container.makeWorkSettingsViewModel())
+        _purchaseViewModel = StateObject(wrappedValue: container.makePaywallViewModel())
     }
 
     private let reminderOptions: [(label: String, minutes: Int)] = [
@@ -342,6 +347,12 @@ struct WorkSettingsView: View {
                     alignment: .center
                 )
 
+                // MARK: Purchase
+
+                settingsSection(icon: "star", title: ls("Purchase", "구매")) {
+                    purchaseCard
+                }
+
                 // MARK: Data Management
 
                 settingsSection(icon: "trash", title: ls("Data Management", "데이터 관리")) {
@@ -386,7 +397,14 @@ struct WorkSettingsView: View {
                 }
             }
         }
-        .onAppear { viewModel.loadInputs() }
+        .onAppear {
+            viewModel.loadInputs()
+            purchaseViewModel.refreshStatus()
+        }
+        .sheet(isPresented: $showPaywall, onDismiss: { purchaseViewModel.refreshStatus() }) {
+            PaywallView(freeLimit: container.presetsUseCase.freePresetLimit,
+                        viewModel: container.makePaywallViewModel())
+        }
         .alert(ls("Delete all data?", "모든 데이터를 삭제하시겠습니까?"),
                isPresented: $showResetConfirm) {
             Button(ls("Delete All", "모두 삭제"), role: .destructive) {
@@ -406,6 +424,44 @@ struct WorkSettingsView: View {
         }
         .sheet(isPresented: $showBreakPicker) {
             HMPickerSheet(title: ls("Default Break Time", "기본 휴식 시간"), h: $viewModel.breakH, m: $viewModel.breakM)
+        }
+    }
+
+    // MARK: Purchase
+
+    private var purchaseCard: some View {
+        let limit = container.presetsUseCase.freePresetLimit
+        return settingsCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(purchaseViewModel.isUnlocked
+                    ? ls("Unlimited presets unlocked", "무제한 프리셋 이용 중")
+                    : ls("Free plan · up to \(limit) presets", "무료 플랜 · 프리셋 최대 \(limit)개"))
+                    .font(.body).fontWeight(.semibold)
+
+                Text(ls(
+                    "This is a one-time purchase, not a subscription, so there's nothing to cancel. Presets you've made are not deleted even if the purchase is refunded.",
+                    "구독이 아닌 1회 구매라 해지할 것이 없어요. 환불하더라도 이미 만든 프리셋은 삭제되지 않아요."
+                ))
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+                if !purchaseViewModel.isUnlocked {
+                    Button(ls("Upgrade", "업그레이드")) { showPaywall = true }
+                        .fontWeight(.semibold)
+                }
+
+                Button(ls("Restore Purchases", "구매 복원")) {
+                    Task { await purchaseViewModel.restore() }
+                }
+                .disabled(purchaseViewModel.isWorking)
+            }
+        }
+        .alert(ls("Notice", "알림"),
+               isPresented: Binding(get: { purchaseViewModel.message != nil },
+                                    set: { if !$0 { purchaseViewModel.message = nil } })) {
+            Button(ls("OK", "확인"), role: .cancel) {}
+        } message: {
+            Text(purchaseViewModel.message ?? "")
         }
     }
 

@@ -105,4 +105,20 @@ struct WorkPresetsUseCaseTests {
         #expect(useCase.canAddPreset())
         #expect(repo.presets.count == useCase.freePresetLimit + 3)
     }
+
+    @Test func losingEntitlementKeepsExistingPresetsAndOnlyBlocksNewOnes() {
+        let repo = FakeWorkPresetsRepository()
+        let entitlements = FakeEntitlementRepository()
+        entitlements.unlimitedPresetsUnlocked = true
+        let useCase = makeUseCase(repository: repo, entitlements: entitlements)
+        for _ in 0..<(useCase.freePresetLimit + 2) {
+            useCase.save(makePreset())
+        }
+
+        entitlements.unlimitedPresetsUnlocked = false
+
+        #expect(useCase.fetchPresets().count == useCase.freePresetLimit + 2)
+        #expect(useCase.save(useCase.fetchPresets()[0]))
+        #expect(!useCase.save(makePreset()))
+    }
 }

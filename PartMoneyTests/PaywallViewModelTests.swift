@@ -76,4 +76,19 @@ struct PaywallViewModelTests {
         #expect(!sut.isUnlocked)
         #expect(sut.message != nil)
     }
+
+    @Test func refreshStatusReflectsExistingPurchase() {
+        let (sut, fake) = makeSUT()
+        fake.unlimitedPresetsUnlocked = true
+        sut.refreshStatus()
+        #expect(sut.isUnlocked)
+    }
+
+    @Test func refreshStatusReflectsRevokedPurchase() async {
+        let (sut, fake) = makeSUT()
+        await sut.purchase()
+        fake.unlimitedPresetsUnlocked = false
+        sut.refreshStatus()
+        #expect(!sut.isUnlocked)
+    }
 }
