@@ -19,37 +19,37 @@ struct ThemeIconUseCaseTests {
     @Test func enabledSwitchesIconToThemeColor() async {
         let service = FakeAppIconService()
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .purple)
+        await useCase.sync(enabled: true, color: .purple, appearance: .system)
         #expect(service.currentIconName == "AppIcon-purple")
     }
 
     @Test func enabledWithGreenUsesTheGreenIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-red")
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .green)
+        await useCase.sync(enabled: true, color: .green, appearance: .system)
         #expect(service.currentIconName == "AppIcon-green")
     }
 
     @Test func disabledRestoresPrimaryIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-blue")
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: false, color: .blue)
+        await useCase.sync(enabled: false, color: .blue, appearance: .system)
         #expect(service.currentIconName == nil)
     }
 
     @Test func doesNotCallServiceWhenIconAlreadyMatches() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-pink")
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .pink)
-        await useCase.sync(enabled: false, color: .pink)
-        await useCase.sync(enabled: false, color: .pink)
+        await useCase.sync(enabled: true, color: .pink, appearance: .system)
+        await useCase.sync(enabled: false, color: .pink, appearance: .system)
+        await useCase.sync(enabled: false, color: .pink, appearance: .system)
         #expect(service.setCalls == [nil])
     }
 
     @Test func unsupportedDeviceIsLeftAlone() async {
         let service = FakeAppIconService(isSupported: false)
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .red)
+        await useCase.sync(enabled: true, color: .red, appearance: .system)
         #expect(service.setCalls.isEmpty)
         #expect(useCase.isSupported == false)
     }
@@ -57,7 +57,7 @@ struct ThemeIconUseCaseTests {
     @Test func failureIsSwallowedAndKeepsCurrentIcon() async {
         let service = FakeAppIconService(shouldFail: true)
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .red)
+        await useCase.sync(enabled: true, color: .red, appearance: .system)
         #expect(service.currentIconName == nil)
     }
 
@@ -85,20 +85,44 @@ struct ThemeIconUseCaseTests {
     @Test func needsUpdateWhenTheTargetIconDiffersFromTheCurrentOne() {
         let service = FakeAppIconService(currentIconName: nil)
         let useCase = DefaultThemeIconUseCase(service: service)
-        #expect(useCase.needsUpdate(enabled: true, color: .red))
-        #expect(useCase.needsUpdate(enabled: false, color: .red) == false)
+        #expect(useCase.needsUpdate(enabled: true, color: .red, appearance: .system))
+        #expect(useCase.needsUpdate(enabled: false, color: .red, appearance: .system) == false)
     }
 
     @Test func noUpdateNeededOnceTheMatchingIconIsApplied() async {
         let service = FakeAppIconService()
         let useCase = DefaultThemeIconUseCase(service: service)
-        await useCase.sync(enabled: true, color: .blue)
-        #expect(useCase.needsUpdate(enabled: true, color: .blue) == false)
-        #expect(useCase.needsUpdate(enabled: true, color: .pink))
+        await useCase.sync(enabled: true, color: .blue, appearance: .system)
+        #expect(useCase.needsUpdate(enabled: true, color: .blue, appearance: .system) == false)
+        #expect(useCase.needsUpdate(enabled: true, color: .pink, appearance: .system))
     }
 
     @Test func unsupportedDevicesNeverNeedAnUpdate() {
         let service = FakeAppIconService(isSupported: false)
-        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: true, color: .red) == false)
+        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: true, color: .red, appearance: .system) == false)
+    }
+
+    @Test func withMatchingOffTheIconFollowsTheScreenMode() {
+        #expect(AppIconSelection.iconName(matchTheme: false, color: .red, appearance: .system) == nil)
+        #expect(AppIconSelection.iconName(matchTheme: false, color: .red, appearance: .light) == "AppIcon-light")
+        #expect(AppIconSelection.iconName(matchTheme: false, color: .red, appearance: .dark) == "AppIcon-dark")
+        #expect(AppIconSelection.iconName(matchTheme: true, color: .red, appearance: .dark) == "AppIcon-red")
+    }
+
+    @Test func switchingFromLightToDarkNeedsAnUpdateEvenWithMatchingOff() async {
+        let service = FakeAppIconService()
+        let useCase = DefaultThemeIconUseCase(service: service)
+        await useCase.sync(enabled: false, color: .green, appearance: .light)
+        #expect(service.currentIconName == "AppIcon-light")
+        #expect(useCase.needsUpdate(enabled: false, color: .green, appearance: .dark))
+        await useCase.sync(enabled: false, color: .green, appearance: .dark)
+        #expect(service.currentIconName == "AppIcon-dark")
+        await useCase.sync(enabled: false, color: .green, appearance: .system)
+        #expect(service.currentIconName == nil)
+    }
+
+    @Test func systemModeIsAppliedWhenTheCurrentIconIsAFixedOne() {
+        let service = FakeAppIconService(currentIconName: "AppIcon-dark")
+        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: false, color: .green, appearance: .system))
     }
 }
