@@ -457,15 +457,19 @@ struct WorkSettingsView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
 
+                // Restore only recovers a purchase made earlier (new device, reinstall),
+                // so it's only useful — and only shown — while the app is still locked.
                 if !purchaseViewModel.isUnlocked {
-                    Button(ls("Upgrade", "업그레이드")) { showPaywall = true }
-                        .fontWeight(.semibold)
+                    VStack(spacing: 10) {
+                        purchaseButton(ls("Upgrade", "업그레이드"), icon: "star.fill", tinted: true) {
+                            showPaywall = true
+                        }
+                        purchaseButton(ls("Restore Purchases", "구매 복원"), icon: "arrow.clockwise", tinted: false) {
+                            Task { await purchaseViewModel.restore() }
+                        }
+                        .disabled(purchaseViewModel.isWorking)
+                    }
                 }
-
-                Button(ls("Restore Purchases", "구매 복원")) {
-                    Task { await purchaseViewModel.restore() }
-                }
-                .disabled(purchaseViewModel.isWorking)
             }
         }
         .alert(ls("Notice", "알림"),
@@ -474,6 +478,21 @@ struct WorkSettingsView: View {
             Button(ls("OK", "확인"), role: .cancel) {}
         } message: {
             Text(purchaseViewModel.message ?? "")
+        }
+    }
+
+    private func purchaseButton(_ title: String, icon: String, tinted: Bool,
+                                action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                Text(title).fontWeight(.semibold)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(tinted ? Color.accentColor.opacity(0.2) : Color(.tertiarySystemFill))
+            .foregroundColor(tinted ? .accentColor : .primary)
+            .cornerRadius(30)
         }
     }
 

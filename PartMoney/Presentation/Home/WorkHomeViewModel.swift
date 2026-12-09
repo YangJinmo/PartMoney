@@ -36,6 +36,11 @@ final class WorkHomeViewModel: ObservableObject {
         return works.filter { $0.date >= weekStart && $0.date < weekEnd }
     }
 
+    var thisMonthWorks: [Work] {
+        guard let month = cal.dateInterval(of: .month, for: Date()) else { return [] }
+        return works.filter { $0.date >= month.start && $0.date < month.end }
+    }
+
     func totalHours(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.totalWorkHours } }
     func totalOT(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.otHours } }
     func totalPay(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.estimatedEarnings } }
