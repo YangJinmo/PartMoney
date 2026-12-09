@@ -7,14 +7,11 @@ import Testing
 @testable import PartMoney
 
 struct ThemeIconUseCaseTests {
-    @Test func greenUsesThePrimaryIcon() {
-        #expect(WorkColor.green.alternateIconName == nil)
-    }
-
-    @Test func everyOtherColorHasItsOwnIconName() {
+    @Test func everyThemeColorHasItsOwnIconName() {
         let names = WorkColor.allCases.compactMap(\.alternateIconName)
-        #expect(names.count == WorkColor.allCases.count - 1)
+        #expect(names.count == WorkColor.allCases.count)
         #expect(Set(names).count == names.count)
+        #expect(WorkColor.green.alternateIconName == "AppIcon-green")
         #expect(WorkColor.red.alternateIconName == "AppIcon-red")
     }
 
@@ -25,11 +22,11 @@ struct ThemeIconUseCaseTests {
         #expect(service.currentIconName == "AppIcon-purple")
     }
 
-    @Test func enabledWithGreenRestoresPrimaryIcon() async {
+    @Test func enabledWithGreenUsesTheGreenIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-red")
         let useCase = DefaultThemeIconUseCase(service: service)
         await useCase.sync(enabled: true, color: .green)
-        #expect(service.currentIconName == nil)
+        #expect(service.currentIconName == "AppIcon-green")
     }
 
     @Test func disabledRestoresPrimaryIcon() async {
