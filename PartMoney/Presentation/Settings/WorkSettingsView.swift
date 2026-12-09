@@ -8,6 +8,7 @@ import SwiftUI
 struct WorkSettingsView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @AppStorage(UserDefaultsKey.tintColor) private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(UserDefaultsKey.appearance) private var appearanceRaw: String = AppAppearance.default.rawValue
     @AppStorage(UserDefaultsKey.matchIconToTheme) private var matchIconToTheme = false
     @StateObject private var viewModel: WorkSettingsViewModel
     @StateObject private var purchaseViewModel: PaywallViewModel
@@ -57,6 +58,17 @@ struct WorkSettingsView: View {
                 settingsSection(icon: "paintpalette", title: ls("Appearance", "외관")) {
                     settingsCard {
                         VStack(alignment: .leading, spacing: 10) {
+                            Text(ls("Screen Mode", "화면 모드"))
+                                .font(.subheadline).foregroundColor(.secondary)
+                            HStack(spacing: 8) {
+                                ForEach(AppAppearance.allCases, id: \.self) { mode in
+                                    chipButton(label: mode.label,
+                                               isSelected: AppAppearance(storedValue: appearanceRaw) == mode) {
+                                        appearanceRaw = mode.rawValue
+                                    }
+                                }
+                            }
+                            Divider().padding(.vertical, 4)
                             Text(ls("Theme Color", "테마 색상"))
                                 .font(.subheadline).foregroundColor(.secondary)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {

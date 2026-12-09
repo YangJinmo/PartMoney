@@ -16,6 +16,7 @@ nonisolated enum UserDefaultsKey {
     static let settings = "worksLog.settings"
     static let language = "shiftAppLanguage"
     static let tintColor = "appTintColor"
+    static let appearance = "appAppearance"
     static let matchIconToTheme = "matchIconToTheme"
     static let unlimitedPresetsUnlocked = "purchase.unlimitedPresets"
 }

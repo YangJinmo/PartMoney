@@ -36,8 +36,8 @@ struct DataResetSheet: View {
                         .textCase(nil)
                     }
                 } footer: {
-                    Text(ls("Your purchase, theme color and language are kept.",
-                            "구매 내역, 테마 색상, 언어는 유지돼요."))
+                    Text(ls("Your purchase, screen mode, theme color and language are kept.",
+                            "구매 내역, 화면 모드, 테마 색상, 언어는 유지돼요."))
                 }
             }
             .safeAreaInset(edge: .bottom) {
