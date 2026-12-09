@@ -42,7 +42,7 @@ struct MonthYearPickerSheet: View {
                         .foregroundColor(.primary)
                         .frame(width: 44, height: 44)
                 }
-                Text("\(pickerYear)")
+                Text(verbatim: String(pickerYear))
                     .font(.system(size: 28, weight: .bold))
                     .frame(minWidth: 80, alignment: .center)
                 Button { pickerYear += 1 } label: {
@@ -96,16 +96,7 @@ struct MonthYearPickerSheet: View {
                 }
                 .padding(.horizontal, 24)
             }
-
-            Button {
-                isPresented = false
-            } label: {
-                Text(appLanguage == "ko" ? "취소" : "Cancel")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.accentColor)
-            }
-            .padding(.bottom, 16)
         }
-        .background(Color(.systemBackground))
+        .padding(.bottom, 24)
     }
 }

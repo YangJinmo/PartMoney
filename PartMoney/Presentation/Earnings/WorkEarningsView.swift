@@ -104,13 +104,9 @@ struct WorkEarningsView: View {
                         }
                         Spacer()
                         Button { viewModel.showDatePicker = true } label: {
-                            VStack(spacing: 2) {
-                                Text(rangeLabel)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.primary)
-                                Text(ls("Tap to change", "날짜 변경"))
-                                    .font(.caption2).foregroundColor(.secondary)
-                            }
+                            Text(rangeLabel)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(.primary)
                         }
                         .buttonStyle(.plain)
                         Spacer()
@@ -216,6 +212,7 @@ struct WorkEarningsView: View {
             )
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
+            .presentationBackground(.clear)
         }
     }
 
