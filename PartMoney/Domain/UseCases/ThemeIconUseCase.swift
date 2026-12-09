@@ -2,13 +2,28 @@
 //  ThemeIconUseCase.swift
 //  PartMoney
 //
-//  Keeps the app icon in step with the theme color. Green is the primary icon, so
-//  it maps to nil; every other color has an alternate icon named AppIcon-<color>.
+//  Keeps the app icon in step with the theme color, but only while the user has
+//  turned that on. Every color has an alternate icon named AppIcon-<color>; with the
+//  switch off, the primary AppIcon (its light and dark variants) is shown.
 //
 
 extension WorkColor {
     var alternateIconName: String? {
-        self == .green ? nil : "AppIcon-\(rawValue)"
+        "AppIcon-\(rawValue)"
+    }
+
+    /// Small copy of the icon in a regular image set (app icon sets can't be loaded
+    /// by name), used for the preview in Settings.
+    var iconPreviewName: String { "IconPreview-\(rawValue)" }
+}
+
+/// Which preview image Settings shows: the theme color's icon while matching is on,
+/// otherwise the default icon (its light/dark variant follows the app's appearance).
+enum AppIconPreview {
+    static let defaultImageName = "IconPreview-default"
+
+    static func imageName(matchTheme: Bool, color: WorkColor) -> String {
+        matchTheme ? color.iconPreviewName : defaultImageName
     }
 }
 

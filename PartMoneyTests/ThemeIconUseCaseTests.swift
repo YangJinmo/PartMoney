@@ -4,17 +4,15 @@
 //
 
 import Testing
+import UIKit
 @testable import PartMoney
 
 struct ThemeIconUseCaseTests {
-    @Test func greenUsesThePrimaryIcon() {
-        #expect(WorkColor.green.alternateIconName == nil)
-    }
-
-    @Test func everyOtherColorHasItsOwnIconName() {
+    @Test func everyThemeColorHasItsOwnIconName() {
         let names = WorkColor.allCases.compactMap(\.alternateIconName)
-        #expect(names.count == WorkColor.allCases.count - 1)
+        #expect(names.count == WorkColor.allCases.count)
         #expect(Set(names).count == names.count)
+        #expect(WorkColor.green.alternateIconName == "AppIcon-green")
         #expect(WorkColor.red.alternateIconName == "AppIcon-red")
     }
 
@@ -25,11 +23,11 @@ struct ThemeIconUseCaseTests {
         #expect(service.currentIconName == "AppIcon-purple")
     }
 
-    @Test func enabledWithGreenRestoresPrimaryIcon() async {
+    @Test func enabledWithGreenUsesTheGreenIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-red")
         let useCase = DefaultThemeIconUseCase(service: service)
         await useCase.sync(enabled: true, color: .green)
-        #expect(service.currentIconName == nil)
+        #expect(service.currentIconName == "AppIcon-green")
     }
 
     @Test func disabledRestoresPrimaryIcon() async {
@@ -61,5 +59,26 @@ struct ThemeIconUseCaseTests {
         let useCase = DefaultThemeIconUseCase(service: service)
         await useCase.sync(enabled: true, color: .red)
         #expect(service.currentIconName == nil)
+    }
+
+    @Test func everyThemeColorHasAPreviewImageInTheAppBundle() {
+        let bundle = Bundle(for: AppDIContainer.self)
+        for color in WorkColor.allCases {
+            #expect(UIImage(named: color.iconPreviewName, in: bundle, with: nil) != nil,
+                    "missing preview for \(color.rawValue)")
+        }
+    }
+
+    @Test func previewShowsTheThemeIconOnlyWhileMatchingIsOn() {
+        #expect(AppIconPreview.imageName(matchTheme: true, color: .purple) == "IconPreview-purple")
+        #expect(AppIconPreview.imageName(matchTheme: false, color: .purple) == AppIconPreview.defaultImageName)
+    }
+
+    @Test func defaultPreviewImageExistsInLightAndDark() {
+        let bundle = Bundle(for: AppDIContainer.self)
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            #expect(UIImage(named: AppIconPreview.defaultImageName, in: bundle, compatibleWith: traits) != nil)
+        }
     }
 }

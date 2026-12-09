@@ -8,6 +8,7 @@ import SwiftUI
 struct WorkSettingsView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @AppStorage(UserDefaultsKey.tintColor) private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(UserDefaultsKey.appearance) private var appearanceRaw: String = AppAppearance.default.rawValue
     @AppStorage(UserDefaultsKey.matchIconToTheme) private var matchIconToTheme = false
     @StateObject private var viewModel: WorkSettingsViewModel
     @StateObject private var purchaseViewModel: PaywallViewModel
@@ -57,6 +58,17 @@ struct WorkSettingsView: View {
                 settingsSection(icon: "paintpalette", title: ls("Appearance", "외관")) {
                     settingsCard {
                         VStack(alignment: .leading, spacing: 10) {
+                            Text(ls("Screen Mode", "화면 모드"))
+                                .font(.subheadline).foregroundColor(.secondary)
+                            HStack(spacing: 8) {
+                                ForEach(AppAppearance.allCases, id: \.self) { mode in
+                                    chipButton(label: mode.label,
+                                               isSelected: AppAppearance(storedValue: appearanceRaw) == mode) {
+                                        appearanceRaw = mode.rawValue
+                                    }
+                                }
+                            }
+                            Divider().padding(.vertical, 4)
                             Text(ls("Theme Color", "테마 색상"))
                                 .font(.subheadline).foregroundColor(.secondary)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
@@ -84,10 +96,12 @@ struct WorkSettingsView: View {
                                             .font(.caption).foregroundColor(.secondary)
                                     }
                                 }
+                                iconPreview
                             }
                         }
                     }
                 }
+                .animation(.easeInOut(duration: 0.2), value: matchIconToTheme)
                 .onChange(of: tintRaw) { syncIcon() }
                 .onChange(of: matchIconToTheme) { syncIcon() }
 
@@ -549,6 +563,30 @@ struct WorkSettingsView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(.systemGray4), lineWidth: 1))
+    }
+
+    private var iconPreview: some View {
+        let color = WorkColor(rawValue: tintRaw) ?? .green
+        return HStack(spacing: 14) {
+            Image(AppIconPreview.imageName(matchTheme: matchIconToTheme, color: color))
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color(.separator), lineWidth: 0.5))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ls("App icon preview", "앱 아이콘 미리보기"))
+                    .font(.subheadline).fontWeight(.semibold)
+                Text(matchIconToTheme
+                    ? ls("This icon is applied to your Home Screen.", "홈 화면에 이 아이콘이 적용돼요.")
+                    : ls("The default icon is used. This preview follows the screen mode above.",
+                         "기본 아이콘이 사용돼요. 미리보기는 위의 화면 모드를 따라요."))
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.top, 4)
     }
 
     private func syncIcon() {
