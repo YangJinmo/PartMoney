@@ -103,6 +103,14 @@ struct WorkHomeView: View {
                         pay: viewModel.payLabel(viewModel.thisWeekWorks)
                     )
 
+                    // This Month Stats
+                    statsCard(
+                        title: ls("This Month", "이번 달"),
+                        hours: viewModel.totalHours(viewModel.thisMonthWorks),
+                        ot: viewModel.totalOT(viewModel.thisMonthWorks),
+                        pay: viewModel.payLabel(viewModel.thisMonthWorks)
+                    )
+
                     Spacer(minLength: 80)
                 }
                 .padding(.top, 8)
