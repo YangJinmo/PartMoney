@@ -96,10 +96,15 @@ struct WorkSettingsView: View {
                                             .font(.caption).foregroundColor(.secondary)
                                     }
                                 }
+                                if matchIconToTheme {
+                                    iconPreview
+                                        .transition(.opacity.combined(with: .move(edge: .top)))
+                                }
                             }
                         }
                     }
                 }
+                .animation(.easeInOut(duration: 0.2), value: matchIconToTheme)
                 .onChange(of: tintRaw) { syncIcon() }
                 .onChange(of: matchIconToTheme) { syncIcon() }
 
@@ -561,6 +566,27 @@ struct WorkSettingsView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(.systemGray4), lineWidth: 1))
+    }
+
+    private var iconPreview: some View {
+        let color = WorkColor(rawValue: tintRaw) ?? .green
+        return HStack(spacing: 14) {
+            Image(color.iconPreviewName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color(.separator), lineWidth: 0.5))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ls("App icon preview", "앱 아이콘 미리보기"))
+                    .font(.subheadline).fontWeight(.semibold)
+                Text(ls("This icon is applied to your Home Screen.", "홈 화면에 이 아이콘이 적용돼요."))
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.top, 4)
     }
 
     private func syncIcon() {

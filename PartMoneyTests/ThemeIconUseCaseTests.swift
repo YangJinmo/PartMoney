@@ -4,6 +4,7 @@
 //
 
 import Testing
+import UIKit
 @testable import PartMoney
 
 struct ThemeIconUseCaseTests {
@@ -58,5 +59,13 @@ struct ThemeIconUseCaseTests {
         let useCase = DefaultThemeIconUseCase(service: service)
         await useCase.sync(enabled: true, color: .red)
         #expect(service.currentIconName == nil)
+    }
+
+    @Test func everyThemeColorHasAPreviewImageInTheAppBundle() {
+        let bundle = Bundle(for: AppDIContainer.self)
+        for color in WorkColor.allCases {
+            #expect(UIImage(named: color.iconPreviewName, in: bundle, with: nil) != nil,
+                    "missing preview for \(color.rawValue)")
+        }
     }
 }

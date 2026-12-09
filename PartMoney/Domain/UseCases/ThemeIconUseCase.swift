@@ -11,6 +11,10 @@ extension WorkColor {
     var alternateIconName: String? {
         "AppIcon-\(rawValue)"
     }
+
+    /// Small copy of the icon in a regular image set (app icon sets can't be loaded
+    /// by name), used for the preview in Settings.
+    var iconPreviewName: String { "IconPreview-\(rawValue)" }
 }
 
 protocol ThemeIconUseCase {
