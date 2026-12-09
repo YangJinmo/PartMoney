@@ -82,3 +82,22 @@ final class FakeNotificationScheduler: NotificationScheduling {
     func schedulePaydayReminder(on date: Date) { scheduledPaydayDate = date }
     func cancelPaydayReminders() { paydayRemindersCancelled = true }
 }
+
+final class FakeAppIconService: AppIconService {
+    let isSupported: Bool
+    private let shouldFail: Bool
+    private(set) var currentIconName: String?
+    private(set) var setCalls: [String?] = []
+
+    init(currentIconName: String? = nil, isSupported: Bool = true, shouldFail: Bool = false) {
+        self.currentIconName = currentIconName
+        self.isSupported = isSupported
+        self.shouldFail = shouldFail
+    }
+
+    func setIcon(named name: String?) async throws {
+        setCalls.append(name)
+        if shouldFail { throw CocoaError(.fileWriteUnknown) }
+        currentIconName = name
+    }
+}

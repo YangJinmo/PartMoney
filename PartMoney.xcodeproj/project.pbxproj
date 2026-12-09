@@ -395,6 +395,7 @@
 		E8F83A9F3009F502006193AC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-red AppIcon-orange AppIcon-yellow AppIcon-mint AppIcon-teal AppIcon-cyan AppIcon-blue AppIcon-indigo AppIcon-purple AppIcon-pink AppIcon-brown";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
@@ -427,6 +428,7 @@
 		E8F83AA03009F502006193AC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-red AppIcon-orange AppIcon-yellow AppIcon-mint AppIcon-teal AppIcon-cyan AppIcon-blue AppIcon-indigo AppIcon-purple AppIcon-pink AppIcon-brown";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;

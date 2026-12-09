@@ -8,6 +8,7 @@ import SwiftUI
 struct WorkSettingsView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @AppStorage(UserDefaultsKey.tintColor) private var tintRaw: String = WorkColor.green.rawValue
+    @AppStorage(UserDefaultsKey.matchIconToTheme) private var matchIconToTheme = false
     @StateObject private var viewModel: WorkSettingsViewModel
     @StateObject private var purchaseViewModel: PaywallViewModel
     @FocusState private var isAnyFieldFocused: Bool
@@ -24,6 +25,9 @@ struct WorkSettingsView: View {
         _viewModel = StateObject(wrappedValue: container.makeWorkSettingsViewModel())
         _purchaseViewModel = StateObject(wrappedValue: container.makePaywallViewModel())
     }
+
+    /// Standard UITabBar height (excluding the home-indicator safe area).
+    private static let tabBarHeight: CGFloat = 49
 
     private let reminderOptions: [(label: String, minutes: Int)] = [
         ("15m", 15), ("30m", 30), ("1h", 60), ("2h", 120),
@@ -69,9 +73,23 @@ struct WorkSettingsView: View {
                                     .buttonStyle(.plain)
                                 }
                             }
+                            if container.themeIconUseCase.isSupported {
+                                Divider()
+                                Toggle(isOn: $matchIconToTheme) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(ls("Match App Icon to Theme", "앱 아이콘도 테마 색에 맞추기"))
+                                            .font(.subheadline)
+                                        Text(ls("iOS shows a confirmation each time the icon changes.",
+                                                "아이콘이 바뀔 때마다 iOS 안내 알림이 표시됩니다."))
+                                            .font(.caption).foregroundColor(.secondary)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
+                .onChange(of: tintRaw) { syncIcon() }
+                .onChange(of: matchIconToTheme) { syncIcon() }
 
                 // MARK: Language
 
@@ -375,10 +393,10 @@ struct WorkSettingsView: View {
                     Text("Version \(appVersion)").font(.caption).foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
+                .padding(.top, 24)
             }
                 .padding(16)
-                .padding(.bottom, 100)
+                .padding(.bottom, Self.tabBarHeight)
             }
         }
         .background(Color(.systemBackground))
@@ -512,6 +530,12 @@ struct WorkSettingsView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(.systemGray4), lineWidth: 1))
+    }
+
+    private func syncIcon() {
+        let color = WorkColor(rawValue: tintRaw) ?? .green
+        let enabled = matchIconToTheme
+        Task { await container.themeIconUseCase.sync(enabled: enabled, color: color) }
     }
 
     @ViewBuilder
