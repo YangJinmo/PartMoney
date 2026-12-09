@@ -20,6 +20,7 @@ struct WorkSettingsView: View {
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
     @State private var showPaywall = false
+    @State private var iconRevision = 0
 
     init(container: AppDIContainer) {
         self.container = container
@@ -91,19 +92,18 @@ struct WorkSettingsView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(ls("Match App Icon to Theme", "앱 아이콘도 테마 색에 맞추기"))
                                             .font(.subheadline)
-                                        Text(ls("iOS shows a confirmation each time the icon changes.",
-                                                "아이콘이 바뀔 때마다 iOS 안내 알림이 표시됩니다."))
+                                        Text(ls("The icon changes only when you tap Apply.",
+                                                "적용 버튼을 눌러야 아이콘이 바뀝니다."))
                                             .font(.caption).foregroundColor(.secondary)
                                     }
                                 }
                                 iconPreview
+                                applyIconButton
                             }
                         }
                     }
                 }
                 .animation(.easeInOut(duration: 0.2), value: matchIconToTheme)
-                .onChange(of: tintRaw) { syncIcon() }
-                .onChange(of: matchIconToTheme) { syncIcon() }
 
                 // MARK: Language
 
@@ -589,10 +589,29 @@ struct WorkSettingsView: View {
         .padding(.top, 4)
     }
 
-    private func syncIcon() {
+    private var applyIconButton: some View {
         let color = WorkColor(rawValue: tintRaw) ?? .green
-        let enabled = matchIconToTheme
-        Task { await container.themeIconUseCase.sync(enabled: enabled, color: color) }
+        let needsUpdate = container.themeIconUseCase.needsUpdate(enabled: matchIconToTheme, color: color)
+        _ = iconRevision // re-evaluate after an apply
+        return Button {
+            let enabled = matchIconToTheme
+            Task {
+                await container.themeIconUseCase.sync(enabled: enabled, color: color)
+                iconRevision += 1
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: needsUpdate ? "checkmark.circle" : "checkmark.circle.fill")
+                Text(needsUpdate ? ls("Apply Icon", "아이콘 적용") : ls("Applied", "적용됨"))
+                    .fontWeight(.semibold)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(Color.accentColor.opacity(needsUpdate ? 0.2 : 0.08))
+            .foregroundColor(needsUpdate ? .accentColor : .secondary)
+            .cornerRadius(30)
+        }
+        .disabled(!needsUpdate)
     }
 
     @ViewBuilder

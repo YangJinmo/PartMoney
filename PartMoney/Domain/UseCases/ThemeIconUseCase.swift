@@ -29,6 +29,8 @@ enum AppIconPreview {
 
 protocol ThemeIconUseCase {
     var isSupported: Bool { get }
+    /// True when applying would actually change the Home Screen icon.
+    func needsUpdate(enabled: Bool, color: WorkColor) -> Bool
     func sync(enabled: Bool, color: WorkColor) async
 }
 
@@ -40,6 +42,10 @@ final class DefaultThemeIconUseCase: ThemeIconUseCase {
     }
 
     var isSupported: Bool { service.isSupported }
+
+    func needsUpdate(enabled: Bool, color: WorkColor) -> Bool {
+        service.isSupported && (enabled ? color.alternateIconName : nil) != service.currentIconName
+    }
 
     func sync(enabled: Bool, color: WorkColor) async {
         guard service.isSupported else { return }

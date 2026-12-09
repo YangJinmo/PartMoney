@@ -81,4 +81,24 @@ struct ThemeIconUseCaseTests {
             #expect(UIImage(named: AppIconPreview.defaultImageName, in: bundle, compatibleWith: traits) != nil)
         }
     }
+
+    @Test func needsUpdateWhenTheTargetIconDiffersFromTheCurrentOne() {
+        let service = FakeAppIconService(currentIconName: nil)
+        let useCase = DefaultThemeIconUseCase(service: service)
+        #expect(useCase.needsUpdate(enabled: true, color: .red))
+        #expect(useCase.needsUpdate(enabled: false, color: .red) == false)
+    }
+
+    @Test func noUpdateNeededOnceTheMatchingIconIsApplied() async {
+        let service = FakeAppIconService()
+        let useCase = DefaultThemeIconUseCase(service: service)
+        await useCase.sync(enabled: true, color: .blue)
+        #expect(useCase.needsUpdate(enabled: true, color: .blue) == false)
+        #expect(useCase.needsUpdate(enabled: true, color: .pink))
+    }
+
+    @Test func unsupportedDevicesNeverNeedAnUpdate() {
+        let service = FakeAppIconService(isSupported: false)
+        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: true, color: .red) == false)
+    }
 }
