@@ -8,8 +8,11 @@ import SwiftUI
 struct WorkEarningsView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @StateObject private var viewModel: WorkEarningsViewModel
+    @State private var exportViewModel: ReportExportViewModel?
+    private let container: AppDIContainer
 
     init(container: AppDIContainer) {
+        self.container = container
         _viewModel = StateObject(wrappedValue: container.makeWorkEarningsViewModel())
     }
 
@@ -56,9 +59,14 @@ struct WorkEarningsView: View {
                     .font(.title2)
                     .fontWeight(.bold)
                 Spacer()
-                Button {} label: {
+                Button {
+                    let range = viewModel.dateRange
+                    exportViewModel = container.makeReportExportViewModel(
+                        works: viewModel.works, start: range.start, end: range.end)
+                } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
+                .disabled(!viewModel.hasRecordsInPeriod)
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
@@ -193,6 +201,12 @@ struct WorkEarningsView: View {
         }
         .background(Color(.systemBackground))
         .onAppear { viewModel.refresh() }
+        .sheet(isPresented: Binding(get: { exportViewModel != nil },
+                                    set: { if !$0 { exportViewModel = nil } })) {
+            if let exportViewModel {
+                ReportWorkplacePickerSheet(viewModel: exportViewModel, container: container)
+            }
+        }
         .sheet(isPresented: $viewModel.showDatePicker) {
             MonthYearPickerSheet(
                 anchorDate: $viewModel.anchorDate,

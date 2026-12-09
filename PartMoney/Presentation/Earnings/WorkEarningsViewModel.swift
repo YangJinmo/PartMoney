@@ -81,6 +81,8 @@ final class WorkEarningsViewModel: ObservableObject {
         return works.filter { $0.date >= s && $0.date < e }
     }
 
+    var hasRecordsInPeriod: Bool { !periodShifts.isEmpty }
+
     var totalHours: Double { periodShifts.reduce(0) { $0 + $1.totalWorkHours } }
     var regularHours: Double { periodShifts.reduce(0) { $0 + $1.regularHours } }
     var otHours: Double { periodShifts.reduce(0) { $0 + $1.otHours } }
