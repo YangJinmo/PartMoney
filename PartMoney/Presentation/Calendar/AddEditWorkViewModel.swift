@@ -25,6 +25,8 @@ final class AddEditWorkViewModel: ObservableObject {
     @Published var workColor: WorkColor?
     @Published var toastMessage: String?
 
+    private var autoBreak = AutoBreakTracker(start: .distantPast, end: .distantPast)
+
     private let settingsUseCase: SettingsUseCase
     private let presetsUseCase: WorkPresetsUseCase
 
@@ -67,6 +69,7 @@ final class AddEditWorkViewModel: ObservableObject {
             memo = ""
             workColor = nil
         }
+        autoBreak.reset(start: startTime, end: endTime)
     }
 
     var presets: [WorkPreset] { presetsUseCase.fetchPresets() }
@@ -96,16 +99,25 @@ final class AddEditWorkViewModel: ObservableObject {
         (otH, otM) = clampedHM(h: otH, m: otM, toMaxHours: maxH)
     }
 
+    /// Re-derives the break from the shift length, but only if the times really changed.
+    private func updateBreakForNewTimes() {
+        guard let hours = autoBreak.breakHoursIfChanged(start: startTime, end: endTime) else { return }
+        let bk = splitHoursMinutes(hours)
+        breakH = bk.h; breakM = bk.m
+    }
+
     func onStartTimeChanged() {
         if startTime >= endTime {
             endTime = Calendar.current.date(byAdding: .hour, value: 1, to: startTime) ?? startTime
         }
+        updateBreakForNewTimes()
         clampTimeInputs()
     }
 
     func onEndTimeChanged() {
         let minEnd = Calendar.current.date(byAdding: .minute, value: 1, to: startTime) ?? startTime
         if endTime <= startTime { endTime = minEnd }
+        updateBreakForNewTimes()
         clampTimeInputs()
     }
 
@@ -130,6 +142,7 @@ final class AddEditWorkViewModel: ObservableObject {
         startTime = adjustTime(preset.startTime)
         endTime = adjustTime(preset.endTime)
         let bk = splitHoursMinutes(preset.breakHours); breakH = bk.h; breakM = bk.m
+        autoBreak.reset(start: startTime, end: endTime)
         let ot = splitHoursMinutes(preset.overtimeHours); otH = ot.h; otM = ot.m
         rate = preset.rate > 0 ? formatDecimalInput(preset.rate) : rate
         otMultiplier = String(format: "%g", preset.multiplier)

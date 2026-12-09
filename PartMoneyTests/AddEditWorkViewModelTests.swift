@@ -139,4 +139,38 @@ struct AddEditWorkViewModelTests {
         #expect(built?.id == original.id)
         #expect(built?.name == "Renamed")
     }
+
+    // MARK: Automatic break time
+
+    private func at(_ hour: Int, _ minute: Int = 0) -> Date {
+        cal.date(bySettingHour: hour, minute: minute, second: 0, of: Date())!
+    }
+
+    @Test func shorterThanNineHoursSetsBreakToZeroAndNineOrMoreToOneHour() {
+        let vm = makeViewModel()
+        vm.endTime = at(17); vm.onEndTimeChanged()
+        #expect(vm.breakH == 0 && vm.breakM == 0)
+        vm.endTime = at(18); vm.onEndTimeChanged()
+        #expect(vm.breakH == 1 && vm.breakM == 0)
+        vm.startTime = at(10); vm.onStartTimeChanged()
+        #expect(vm.breakH == 0 && vm.breakM == 0)
+    }
+
+    @Test func openingAnExistingWorkKeepsItsBreak() {
+        let vm = makeViewModel(work: makeWork(breakHours: 1.5))
+        vm.onStartTimeChanged()
+        vm.onEndTimeChanged()
+        #expect(vm.breakH == 1 && vm.breakM == 30)
+    }
+
+    @Test func applyingAPresetKeepsThePresetsOwnBreak() {
+        let vm = makeViewModel()
+        let preset = WorkPreset(name: "Long", startTime: at(8), endTime: at(20), breakHours: 0.5,
+                                overtimeHours: 0, rate: 10000, multiplier: 1.5,
+                                currency: .krw, color: .blue, notes: "")
+        vm.applyPreset(preset)
+        vm.onStartTimeChanged()
+        vm.onEndTimeChanged()
+        #expect(vm.breakH == 0 && vm.breakM == 30)
+    }
 }
