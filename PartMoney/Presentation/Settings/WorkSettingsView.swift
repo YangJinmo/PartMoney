@@ -26,6 +26,9 @@ struct WorkSettingsView: View {
         _purchaseViewModel = StateObject(wrappedValue: container.makePaywallViewModel())
     }
 
+    /// Standard UITabBar height (excluding the home-indicator safe area).
+    private static let tabBarHeight: CGFloat = 49
+
     private let reminderOptions: [(label: String, minutes: Int)] = [
         ("15m", 15), ("30m", 30), ("1h", 60), ("2h", 120),
     ]
@@ -390,10 +393,10 @@ struct WorkSettingsView: View {
                     Text("Version \(appVersion)").font(.caption).foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
+                .padding(.top, 24)
             }
                 .padding(16)
-                .padding(.bottom, 100)
+                .padding(.bottom, Self.tabBarHeight)
             }
         }
         .background(Color(.systemBackground))
