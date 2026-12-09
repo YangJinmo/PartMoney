@@ -29,9 +29,12 @@ struct EarningsReportPageView: View {
         return f.string(from: date)
     }
 
-    private func hours(_ value: Double) -> String {
-        let h = Int(value)
-        let m = Int(((value - Double(h)) * 60).rounded())
+    private func hours(_ value: Double) -> String { Self.formatHours(value) }
+
+    /// Rounds to whole minutes first so float error can't print "Xh 60m".
+    static func formatHours(_ value: Double) -> String {
+        let minutes = Int((value * 60).rounded())
+        let h = minutes / 60, m = minutes % 60
         return m == 0 ? "\(h)h" : "\(h)h \(m)m"
     }
 

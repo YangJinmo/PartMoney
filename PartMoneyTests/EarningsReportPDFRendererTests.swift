@@ -53,4 +53,14 @@ struct EarningsReportPDFRendererTests {
         #expect(!url.lastPathComponent.contains(":"))
         #expect(FileManager.default.fileExists(atPath: url.path))
     }
+
+    @Test func hoursNeverPrintSixtyMinutes() {
+        #expect(EarningsReportPageView.formatHours(24.999999999999996) == "25h")
+        #expect(EarningsReportPageView.formatHours(8.5) == "8h 30m")
+        #expect(EarningsReportPageView.formatHours(8) == "8h")
+    }
+
+    @Test func fullLastPageLeavesRoomForTotalsAndFooter() {
+        #expect(EarningsReportPDFRenderer.rowsPerPage <= 20)
+    }
 }

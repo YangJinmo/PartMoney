@@ -9,7 +9,8 @@
 import SwiftUI
 
 enum EarningsReportPDFRenderer {
-    static let rowsPerPage = 25
+    /// 20 rows leave room on a full last page for the title, up to three currency totals and the footer.
+    static let rowsPerPage = 20
 
     enum RenderError: Error { case cannotCreateFile }
 
