@@ -42,7 +42,7 @@ struct MonthYearPickerSheet: View {
                         .foregroundColor(.primary)
                         .frame(width: 44, height: 44)
                 }
-                Text("\(pickerYear)")
+                Text(verbatim: String(pickerYear))
                     .font(.system(size: 28, weight: .bold))
                     .frame(minWidth: 80, alignment: .center)
                 Button { pickerYear += 1 } label: {
