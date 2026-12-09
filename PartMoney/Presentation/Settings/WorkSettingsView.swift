@@ -96,10 +96,7 @@ struct WorkSettingsView: View {
                                             .font(.caption).foregroundColor(.secondary)
                                     }
                                 }
-                                if matchIconToTheme {
-                                    iconPreview
-                                        .transition(.opacity.combined(with: .move(edge: .top)))
-                                }
+                                iconPreview
                             }
                         }
                     }
@@ -571,7 +568,7 @@ struct WorkSettingsView: View {
     private var iconPreview: some View {
         let color = WorkColor(rawValue: tintRaw) ?? .green
         return HStack(spacing: 14) {
-            Image(color.iconPreviewName)
+            Image(AppIconPreview.imageName(matchTheme: matchIconToTheme, color: color))
                 .resizable()
                 .scaledToFit()
                 .frame(width: 64, height: 64)
@@ -581,7 +578,10 @@ struct WorkSettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ls("App icon preview", "앱 아이콘 미리보기"))
                     .font(.subheadline).fontWeight(.semibold)
-                Text(ls("This icon is applied to your Home Screen.", "홈 화면에 이 아이콘이 적용돼요."))
+                Text(matchIconToTheme
+                    ? ls("This icon is applied to your Home Screen.", "홈 화면에 이 아이콘이 적용돼요.")
+                    : ls("The default icon is used. This preview follows the screen mode above.",
+                         "기본 아이콘이 사용돼요. 미리보기는 위의 화면 모드를 따라요."))
                     .font(.caption).foregroundColor(.secondary)
             }
             Spacer()

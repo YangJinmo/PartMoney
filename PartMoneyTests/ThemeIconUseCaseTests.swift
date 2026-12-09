@@ -68,4 +68,17 @@ struct ThemeIconUseCaseTests {
                     "missing preview for \(color.rawValue)")
         }
     }
+
+    @Test func previewShowsTheThemeIconOnlyWhileMatchingIsOn() {
+        #expect(AppIconPreview.imageName(matchTheme: true, color: .purple) == "IconPreview-purple")
+        #expect(AppIconPreview.imageName(matchTheme: false, color: .purple) == AppIconPreview.defaultImageName)
+    }
+
+    @Test func defaultPreviewImageExistsInLightAndDark() {
+        let bundle = Bundle(for: AppDIContainer.self)
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            #expect(UIImage(named: AppIconPreview.defaultImageName, in: bundle, compatibleWith: traits) != nil)
+        }
+    }
 }

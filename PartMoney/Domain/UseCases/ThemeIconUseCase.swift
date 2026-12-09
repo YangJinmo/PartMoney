@@ -17,6 +17,16 @@ extension WorkColor {
     var iconPreviewName: String { "IconPreview-\(rawValue)" }
 }
 
+/// Which preview image Settings shows: the theme color's icon while matching is on,
+/// otherwise the default icon (its light/dark variant follows the app's appearance).
+enum AppIconPreview {
+    static let defaultImageName = "IconPreview-default"
+
+    static func imageName(matchTheme: Bool, color: WorkColor) -> String {
+        matchTheme ? color.iconPreviewName : defaultImageName
+    }
+}
+
 protocol ThemeIconUseCase {
     var isSupported: Bool { get }
     func sync(enabled: Bool, color: WorkColor) async
