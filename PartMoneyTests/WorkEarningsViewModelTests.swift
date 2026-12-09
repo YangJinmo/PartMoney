@@ -82,4 +82,14 @@ struct WorkEarningsViewModelTests {
         #expect(groups.count == 1)
         #expect(groups.first?.works.count == 2)
     }
+
+    @Test func hasRecordsInPeriodReflectsTheVisibleRange() {
+        let empty = makeViewModel()
+        #expect(empty.hasRecordsInPeriod == false)
+
+        let vm = makeViewModel(works: [makeWork(date: Date())])
+        #expect(vm.hasRecordsInPeriod)
+        vm.stepAnchor(by: -2)
+        #expect(vm.hasRecordsInPeriod == false)
+    }
 }

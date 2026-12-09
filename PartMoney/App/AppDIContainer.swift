@@ -73,6 +73,10 @@ final class AppDIContainer {
         PaywallViewModel(entitlementRepository: entitlementRepository)
     }
 
+    func makeReportExportViewModel(works: [Work], start: Date, end: Date) -> ReportExportViewModel {
+        ReportExportViewModel(works: works, start: start, end: end, entitlementRepository: entitlementRepository)
+    }
+
     func makeAppUpdateViewModel() -> AppUpdateViewModel {
         AppUpdateViewModel(useCase: versionCheckUseCase)
     }

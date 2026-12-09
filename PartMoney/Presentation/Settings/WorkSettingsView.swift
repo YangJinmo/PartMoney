@@ -420,7 +420,7 @@ struct WorkSettingsView: View {
             purchaseViewModel.refreshStatus()
         }
         .sheet(isPresented: $showPaywall, onDismiss: { purchaseViewModel.refreshStatus() }) {
-            PaywallView(freeLimit: container.presetsUseCase.freePresetLimit,
+            PaywallView(reason: .presets(limit: container.presetsUseCase.freePresetLimit),
                         viewModel: container.makePaywallViewModel())
         }
         .sheet(isPresented: $showResetSheet) {

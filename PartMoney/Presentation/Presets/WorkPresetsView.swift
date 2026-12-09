@@ -76,7 +76,7 @@ struct WorkPresetsView: View {
             })
         }
         .sheet(isPresented: $viewModel.showPaywall) {
-            PaywallView(freeLimit: viewModel.freePresetLimit, viewModel: container.makePaywallViewModel())
+            PaywallView(reason: .presets(limit: viewModel.freePresetLimit), viewModel: container.makePaywallViewModel())
         }
     }
 
