@@ -24,6 +24,8 @@ final class WorkPresetEditViewModel: ObservableObject {
     @Published var notes: String
     @Published var toastMessage: String?
 
+    private var autoBreak = AutoBreakTracker(start: .distantPast, end: .distantPast)
+
     init(preset: WorkPreset?, settingsUseCase: SettingsUseCase) {
         existingPreset = preset
         let cal = Calendar.current
@@ -55,6 +57,7 @@ final class WorkPresetEditViewModel: ObservableObject {
             currency = defaults.currency
             notes = ""
         }
+        autoBreak.reset(start: startTime, end: endTime)
     }
 
     var maxAllowedHours: Int {
@@ -67,16 +70,25 @@ final class WorkPresetEditViewModel: ObservableObject {
         (otH, otM) = clampedHM(h: otH, m: otM, toMaxHours: maxH)
     }
 
+    /// Re-derives the break from the shift length, but only if the times really changed.
+    private func updateBreakForNewTimes() {
+        guard let hours = autoBreak.breakHoursIfChanged(start: startTime, end: endTime) else { return }
+        let bk = splitHoursMinutes(hours)
+        breakH = bk.h; breakM = bk.m
+    }
+
     func onStartTimeChanged() {
         if startTime >= endTime {
             endTime = Calendar.current.date(byAdding: .hour, value: 1, to: startTime) ?? startTime
         }
+        updateBreakForNewTimes()
         clampTimeInputs()
     }
 
     func onEndTimeChanged() {
         let minEnd = Calendar.current.date(byAdding: .minute, value: 1, to: startTime) ?? startTime
         if endTime <= startTime { endTime = minEnd }
+        updateBreakForNewTimes()
         clampTimeInputs()
     }
 

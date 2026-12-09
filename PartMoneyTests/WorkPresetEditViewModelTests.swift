@@ -104,4 +104,21 @@ struct WorkPresetEditViewModelTests {
         #expect(built?.id == original.id)
         #expect(built?.name == "Renamed")
     }
+
+    @Test func changingTheTimesSetsTheBreakByShiftLength() {
+        let vm = makeViewModel()
+        vm.endTime = cal.date(bySettingHour: 17, minute: 0, second: 0, of: Date())!
+        vm.onEndTimeChanged()
+        #expect(vm.breakH == 0 && vm.breakM == 0)
+        vm.endTime = cal.date(bySettingHour: 18, minute: 0, second: 0, of: Date())!
+        vm.onEndTimeChanged()
+        #expect(vm.breakH == 1 && vm.breakM == 0)
+    }
+
+    @Test func openingAnExistingPresetKeepsItsBreak() {
+        let vm = makeViewModel(preset: makePreset(breakHours: 1.5))
+        vm.onStartTimeChanged()
+        vm.onEndTimeChanged()
+        #expect(vm.breakH == 1 && vm.breakM == 30)
+    }
 }
