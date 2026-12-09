@@ -27,9 +27,25 @@ enum AppIconPreview {
     }
 }
 
+/// The Home Screen icon the current settings call for. With matching on it is the theme
+/// color's icon; with it off it follows the screen mode: System uses the primary AppIcon
+/// (iOS picks light/dark itself), Light and Dark pin the matching artwork.
+enum AppIconSelection {
+    static func iconName(matchTheme: Bool, color: WorkColor, appearance: AppAppearance) -> String? {
+        if matchTheme { return color.alternateIconName }
+        switch appearance {
+        case .system: return nil
+        case .light: return "AppIcon-light"
+        case .dark: return "AppIcon-dark"
+        }
+    }
+}
+
 protocol ThemeIconUseCase {
     var isSupported: Bool { get }
-    func sync(enabled: Bool, color: WorkColor) async
+    /// True when applying would actually change the Home Screen icon.
+    func needsUpdate(enabled: Bool, color: WorkColor, appearance: AppAppearance) -> Bool
+    func sync(enabled: Bool, color: WorkColor, appearance: AppAppearance) async
 }
 
 final class DefaultThemeIconUseCase: ThemeIconUseCase {
@@ -41,9 +57,14 @@ final class DefaultThemeIconUseCase: ThemeIconUseCase {
 
     var isSupported: Bool { service.isSupported }
 
-    func sync(enabled: Bool, color: WorkColor) async {
+    func needsUpdate(enabled: Bool, color: WorkColor, appearance: AppAppearance) -> Bool {
+        service.isSupported
+            && AppIconSelection.iconName(matchTheme: enabled, color: color, appearance: appearance) != service.currentIconName
+    }
+
+    func sync(enabled: Bool, color: WorkColor, appearance: AppAppearance) async {
         guard service.isSupported else { return }
-        let target = enabled ? color.alternateIconName : nil
+        let target = AppIconSelection.iconName(matchTheme: enabled, color: color, appearance: appearance)
         // iOS shows a system alert on every change, so skip no-op requests.
         guard target != service.currentIconName else { return }
         try? await service.setIcon(named: target)
