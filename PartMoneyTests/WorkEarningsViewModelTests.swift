@@ -65,9 +65,9 @@ struct WorkEarningsViewModelTests {
         #expect(cal.isDate(vm.anchorDate, inSameDayAs: expected))
     }
 
-    @Test func payStringReturnsDashWhenNoShiftsInPeriod() {
+    @Test func totalPayTextReturnsDashWhenNoShiftsInPeriod() {
         let vm = makeViewModel()
-        #expect(vm.payString(0) == "-")
+        #expect(vm.totalPayText == "-")
     }
 
     @Test func dailyGroupsGroupsWorksBySameCalendarDay() {
