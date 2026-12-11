@@ -15,6 +15,9 @@ extension WorkColor {
     /// Small copy of the icon in a regular image set (app icon sets can't be loaded
     /// by name), used for the preview in Settings.
     var iconPreviewName: String { "IconPreview-\(rawValue)" }
+
+    /// Theme-colored home screen icons other than these are part of the paid upgrade.
+    var isFreeIcon: Bool { self == .green || self == .blue }
 }
 
 /// Which preview image Settings shows: the theme color's icon while matching is on,
@@ -43,6 +46,8 @@ enum AppIconSelection {
 
 protocol ThemeIconUseCase {
     var isSupported: Bool { get }
+    /// True when the chosen theme icon is a paid one the user hasn't unlocked.
+    func requiresUnlock(enabled: Bool, color: WorkColor) -> Bool
     /// True when applying would actually change the Home Screen icon.
     func needsUpdate(enabled: Bool, color: WorkColor, appearance: AppAppearance) -> Bool
     func sync(enabled: Bool, color: WorkColor, appearance: AppAppearance) async
@@ -50,9 +55,15 @@ protocol ThemeIconUseCase {
 
 final class DefaultThemeIconUseCase: ThemeIconUseCase {
     private let service: AppIconService
+    private let entitlementRepository: EntitlementRepository
 
-    init(service: AppIconService) {
+    init(service: AppIconService, entitlementRepository: EntitlementRepository) {
         self.service = service
+        self.entitlementRepository = entitlementRepository
+    }
+
+    func requiresUnlock(enabled: Bool, color: WorkColor) -> Bool {
+        enabled && !color.isFreeIcon && !entitlementRepository.hasUnlimitedPresets()
     }
 
     var isSupported: Bool { service.isSupported }
@@ -63,7 +74,7 @@ final class DefaultThemeIconUseCase: ThemeIconUseCase {
     }
 
     func sync(enabled: Bool, color: WorkColor, appearance: AppAppearance) async {
-        guard service.isSupported else { return }
+        guard service.isSupported, !requiresUnlock(enabled: enabled, color: color) else { return }
         let target = AppIconSelection.iconName(matchTheme: enabled, color: color, appearance: appearance)
         // iOS shows a system alert on every change, so skip no-op requests.
         guard target != service.currentIconName else { return }

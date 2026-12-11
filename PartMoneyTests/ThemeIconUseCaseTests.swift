@@ -8,6 +8,10 @@ import UIKit
 @testable import PartMoney
 
 struct ThemeIconUseCaseTests {
+    private func unlockedEntitlements() -> FakeEntitlementRepository {
+        let e = FakeEntitlementRepository(); e.unlimitedPresetsUnlocked = true; return e
+    }
+
     @Test func everyThemeColorHasItsOwnIconName() {
         let names = WorkColor.allCases.compactMap(\.alternateIconName)
         #expect(names.count == WorkColor.allCases.count)
@@ -18,28 +22,28 @@ struct ThemeIconUseCaseTests {
 
     @Test func enabledSwitchesIconToThemeColor() async {
         let service = FakeAppIconService()
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .purple, appearance: .system)
         #expect(service.currentIconName == "AppIcon-purple")
     }
 
     @Test func enabledWithGreenUsesTheGreenIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-red")
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .green, appearance: .system)
         #expect(service.currentIconName == "AppIcon-green")
     }
 
     @Test func disabledRestoresPrimaryIcon() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-blue")
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: false, color: .blue, appearance: .system)
         #expect(service.currentIconName == nil)
     }
 
     @Test func doesNotCallServiceWhenIconAlreadyMatches() async {
         let service = FakeAppIconService(currentIconName: "AppIcon-pink")
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .pink, appearance: .system)
         await useCase.sync(enabled: false, color: .pink, appearance: .system)
         await useCase.sync(enabled: false, color: .pink, appearance: .system)
@@ -48,7 +52,7 @@ struct ThemeIconUseCaseTests {
 
     @Test func unsupportedDeviceIsLeftAlone() async {
         let service = FakeAppIconService(isSupported: false)
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .red, appearance: .system)
         #expect(service.setCalls.isEmpty)
         #expect(useCase.isSupported == false)
@@ -56,7 +60,7 @@ struct ThemeIconUseCaseTests {
 
     @Test func failureIsSwallowedAndKeepsCurrentIcon() async {
         let service = FakeAppIconService(shouldFail: true)
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .red, appearance: .system)
         #expect(service.currentIconName == nil)
     }
@@ -84,14 +88,14 @@ struct ThemeIconUseCaseTests {
 
     @Test func needsUpdateWhenTheTargetIconDiffersFromTheCurrentOne() {
         let service = FakeAppIconService(currentIconName: nil)
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         #expect(useCase.needsUpdate(enabled: true, color: .red, appearance: .system))
         #expect(useCase.needsUpdate(enabled: false, color: .red, appearance: .system) == false)
     }
 
     @Test func noUpdateNeededOnceTheMatchingIconIsApplied() async {
         let service = FakeAppIconService()
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: true, color: .blue, appearance: .system)
         #expect(useCase.needsUpdate(enabled: true, color: .blue, appearance: .system) == false)
         #expect(useCase.needsUpdate(enabled: true, color: .pink, appearance: .system))
@@ -99,7 +103,7 @@ struct ThemeIconUseCaseTests {
 
     @Test func unsupportedDevicesNeverNeedAnUpdate() {
         let service = FakeAppIconService(isSupported: false)
-        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: true, color: .red, appearance: .system) == false)
+        #expect(DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements()).needsUpdate(enabled: true, color: .red, appearance: .system) == false)
     }
 
     @Test func withMatchingOffTheIconFollowsTheScreenMode() {
@@ -111,7 +115,7 @@ struct ThemeIconUseCaseTests {
 
     @Test func switchingFromLightToDarkNeedsAnUpdateEvenWithMatchingOff() async {
         let service = FakeAppIconService()
-        let useCase = DefaultThemeIconUseCase(service: service)
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements())
         await useCase.sync(enabled: false, color: .green, appearance: .light)
         #expect(service.currentIconName == "AppIcon-light")
         #expect(useCase.needsUpdate(enabled: false, color: .green, appearance: .dark))
@@ -123,6 +127,32 @@ struct ThemeIconUseCaseTests {
 
     @Test func systemModeIsAppliedWhenTheCurrentIconIsAFixedOne() {
         let service = FakeAppIconService(currentIconName: "AppIcon-dark")
-        #expect(DefaultThemeIconUseCase(service: service).needsUpdate(enabled: false, color: .green, appearance: .system))
+        #expect(DefaultThemeIconUseCase(service: service, entitlementRepository: unlockedEntitlements()).needsUpdate(enabled: false, color: .green, appearance: .system))
+    }
+
+    @Test func onlyGreenAndBlueIconsAreFree() {
+        let free = WorkColor.allCases.filter(\.isFreeIcon)
+        #expect(Set(free) == [.green, .blue])
+    }
+
+    @Test func lockedColorNeedsUnlockWhileMatchingIsOn() {
+        let useCase = DefaultThemeIconUseCase(service: FakeAppIconService(), entitlementRepository: FakeEntitlementRepository())
+        #expect(useCase.requiresUnlock(enabled: true, color: .red))
+        #expect(useCase.requiresUnlock(enabled: true, color: .green) == false)
+        #expect(useCase.requiresUnlock(enabled: false, color: .red) == false)
+    }
+
+    @Test func purchaseUnlocksEveryColor() {
+        let useCase = DefaultThemeIconUseCase(service: FakeAppIconService(), entitlementRepository: unlockedEntitlements())
+        #expect(useCase.requiresUnlock(enabled: true, color: .red) == false)
+    }
+
+    @Test func syncDoesNotApplyALockedIcon() async {
+        let service = FakeAppIconService()
+        let useCase = DefaultThemeIconUseCase(service: service, entitlementRepository: FakeEntitlementRepository())
+        await useCase.sync(enabled: true, color: .red, appearance: .system)
+        #expect(service.setCalls.isEmpty)
+        await useCase.sync(enabled: true, color: .blue, appearance: .system)
+        #expect(service.setCalls == ["AppIcon-blue"])
     }
 }

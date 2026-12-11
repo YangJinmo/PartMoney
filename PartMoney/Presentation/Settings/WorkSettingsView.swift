@@ -20,6 +20,7 @@ struct WorkSettingsView: View {
     @State private var showTimeZonePicker = false
     @State private var showBreakPicker = false
     @State private var showPaywall = false
+    @State private var showIconPaywall = false
     @State private var iconRevision = 0
 
     init(container: AppDIContainer) {
@@ -437,6 +438,12 @@ struct WorkSettingsView: View {
             PaywallView(reason: .presets(limit: container.presetsUseCase.freePresetLimit),
                         viewModel: container.makePaywallViewModel())
         }
+        .sheet(isPresented: $showIconPaywall, onDismiss: {
+            purchaseViewModel.refreshStatus()
+            iconRevision += 1
+        }) {
+            PaywallView(reason: .icons, viewModel: container.makePaywallViewModel())
+        }
         .sheet(isPresented: $showResetSheet) {
             DataResetSheet(count: viewModel.count(of:)) { viewModel.reset($0) }
         }
@@ -592,9 +599,15 @@ struct WorkSettingsView: View {
     private var applyIconButton: some View {
         let color = WorkColor(rawValue: tintRaw) ?? .green
         let appearance = AppAppearance(storedValue: appearanceRaw)
+        let locked = container.themeIconUseCase.requiresUnlock(enabled: matchIconToTheme, color: color)
         let needsUpdate = container.themeIconUseCase.needsUpdate(enabled: matchIconToTheme, color: color, appearance: appearance)
-        _ = iconRevision // re-evaluate after an apply
+        let active = locked || needsUpdate
+        _ = iconRevision // re-evaluate after an apply or a purchase
         return Button {
+            if locked {
+                showIconPaywall = true
+                return
+            }
             let enabled = matchIconToTheme
             Task {
                 await container.themeIconUseCase.sync(enabled: enabled, color: color, appearance: appearance)
@@ -602,17 +615,18 @@ struct WorkSettingsView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: needsUpdate ? "checkmark.circle" : "checkmark.circle.fill")
-                Text(needsUpdate ? ls("Apply Icon", "아이콘 적용") : ls("Applied", "적용됨"))
+                Image(systemName: locked ? "lock.fill" : (needsUpdate ? "checkmark.circle" : "checkmark.circle.fill"))
+                Text(locked ? ls("Unlock to Apply", "잠금 해제하고 적용")
+                     : (needsUpdate ? ls("Apply Icon", "아이콘 적용") : ls("Applied", "적용됨")))
                     .fontWeight(.semibold)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Color.accentColor.opacity(needsUpdate ? 0.2 : 0.08))
-            .foregroundColor(needsUpdate ? .accentColor : .secondary)
+            .background(Color.accentColor.opacity(active ? 0.2 : 0.08))
+            .foregroundColor(active ? .accentColor : .secondary)
             .cornerRadius(30)
         }
-        .disabled(!needsUpdate)
+        .disabled(!active)
     }
 
     @ViewBuilder
