@@ -1,60 +1,27 @@
 {
   "fill": {
     "linear-gradient": [
-      "srgb:0.95686,0.95686,0.96486,1.00000",
-      "srgb:0.84314,0.84314,0.85114,1.00000"
+      "srgb:0.95686,0.95686,0.96471,1.00000",
+      "srgb:0.83922,0.84314,0.85882,1.00000"
     ]
   },
-  "fill-specializations": [
-    {
-      "appearance": "dark",
-      "value": {
-        "linear-gradient": [
-          "srgb:0.95686,0.95686,0.96486,1.00000",
-          "srgb:0.84314,0.84314,0.85114,1.00000"
-        ]
-      }
-    }
-  ],
   "groups": [
     {
       "layers": [
         {
-          "glass": true,
-          "image-name": "Dollar.svg",
-          "name": "Dollar"
-        },
-        {
-          "glass": true,
-          "image-name": "Coin.svg",
+          "glass": false,
+          "image-name": "Coin.png",
           "name": "Coin"
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "Marks.svg",
-          "name": "Marks"
         },
         {
-          "glass": true,
-          "image-name": "Body.svg",
-          "name": "Body"
+          "glass": false,
+          "image-name": "Calendar.png",
+          "name": "Calendar"
         }
       ],
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
+        "kind": "none",
+        "opacity": 0
       },
       "translucency": {
         "enabled": false,

@@ -1,8 +1,8 @@
 {
   "fill": {
     "linear-gradient": [
-      "srgb:0.95686,0.95686,0.96486,1.00000",
-      "srgb:0.84314,0.84314,0.85114,1.00000"
+      "srgb:0.95686,0.95686,0.96471,1.00000",
+      "srgb:0.83922,0.84314,0.85882,1.00000"
     ]
   },
   "fill-specializations": [
@@ -10,8 +10,17 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "srgb:0.25098,0.25098,0.25898,1.00000",
-          "srgb:0.11765,0.11765,0.12565,1.00000"
+          "srgb:0.24706,0.24706,0.25490,1.00000",
+          "srgb:0.12157,0.12157,0.12941,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.24706,0.24706,0.24706,1.00000",
+          "srgb:0.12157,0.12157,0.12157,1.00000"
         ]
       }
     }
@@ -20,41 +29,39 @@
     {
       "layers": [
         {
-          "glass": true,
-          "image-name": "Dollar.svg",
-          "name": "Dollar"
+          "glass": false,
+          "image-name": "Coin-light.png",
+          "name": "Coin",
+          "image-name-specializations": [
+            {
+              "appearance": "dark",
+              "value": "Coin-dark.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "Coin-tinted.png"
+            }
+          ]
         },
         {
-          "glass": true,
-          "image-name": "Coin.svg",
-          "name": "Coin"
+          "glass": false,
+          "image-name": "Calendar-light.png",
+          "name": "Calendar",
+          "image-name-specializations": [
+            {
+              "appearance": "dark",
+              "value": "Calendar-dark.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "Calendar-tinted.png"
+            }
+          ]
         }
       ],
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "Marks.svg",
-          "name": "Marks"
-        },
-        {
-          "glass": true,
-          "image-name": "Body.svg",
-          "name": "Body"
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
+        "kind": "none",
+        "opacity": 0
       },
       "translucency": {
         "enabled": false,
