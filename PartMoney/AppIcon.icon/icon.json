@@ -1,44 +1,50 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "srgb:0.95686,0.95686,0.96471,1.00000",
-      "srgb:0.84314,0.84314,0.85882,1.00000"
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.95686,0.95686,0.96486,1.00000",
+      "srgb:0.84314,0.84314,0.85114,1.00000"
     ]
   },
-  "fill-specializations" : [
+  "fill-specializations": [
     {
-      "appearance" : "dark",
-      "value" : {
-        "linear-gradient" : [
-          "srgb:0.25098,0.25098,0.25490,1.00000",
-          "srgb:0.11765,0.11765,0.12549,1.00000"
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.25098,0.25098,0.25898,1.00000",
+          "srgb:0.11765,0.11765,0.12565,1.00000"
         ]
       }
     }
   ],
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : false,
-          "image-name" : "Foreground.png",
-          "name" : "Foreground"
+          "glass": false,
+          "image-name": "Coin.png",
+          "name": "Coin"
+        },
+        {
+          "glass": false,
+          "image-name": "Calendar.png",
+          "name": "Calendar",
+          "opacity": 0.55
         }
       ],
-      "shadow" : {
-        "kind" : "none",
-        "opacity" : 0
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
       },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0
+      "translucency": {
+        "enabled": false,
+        "value": 0
       }
     }
   ],
-  "supported-platforms" : {
-    "circles" : [
+  "supported-platforms": {
+    "circles": [
       "watchOS"
     ],
-    "squares" : "shared"
+    "squares": "shared"
   }
 }
