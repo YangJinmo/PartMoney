@@ -1,0 +1,78 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.99804,0.85490,0.30196,1.00000",
+      "srgb:0.94510,0.70588,0.01569,1.00000"
+    ]
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.42353,0.32549,0.05098,1.00000",
+          "srgb:0.21176,0.16078,0.02745,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.24706,0.24706,0.24706,1.00000",
+          "srgb:0.12157,0.12157,0.12157,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Coin-light.png",
+          "name": "Coin",
+          "image-name-specializations": [
+            {
+              "appearance": "dark",
+              "value": "Coin-dark.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "Coin-tinted.png"
+            }
+          ]
+        },
+        {
+          "glass": false,
+          "image-name": "Calendar-light.png",
+          "name": "Calendar",
+          "image-name-specializations": [
+            {
+              "appearance": "dark",
+              "value": "Calendar-dark.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "Calendar-tinted.png"
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}
