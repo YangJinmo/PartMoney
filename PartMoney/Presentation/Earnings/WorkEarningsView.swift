@@ -135,17 +135,17 @@ struct WorkEarningsView: View {
                             Text(ls("Estimated Pay", "예상 급여"))
                                 .font(.subheadline).fontWeight(.semibold).foregroundColor(.secondary)
                             HStack {
-                                Text(viewModel.payString(viewModel.totalPay))
+                                Text(viewModel.totalPayText)
                                     .font(.system(size: 24, weight: .bold))
                                 Spacer()
                             }
                             HStack(spacing: 16) {
                                 Label(
-                                    title: { Text(ls("Regular", "정규") + ": " + viewModel.payString(viewModel.regularPay)).font(.caption).foregroundColor(.secondary) },
+                                    title: { Text(ls("Regular", "정규") + ": " + viewModel.regularPayText).font(.caption).foregroundColor(.secondary) },
                                     icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.accentColor) }
                                 )
                                 Label(
-                                    title: { Text(ls("Overtime", "초과") + ": " + viewModel.payString(viewModel.otPay)).font(.caption).foregroundColor(.secondary) },
+                                    title: { Text(ls("Overtime", "초과") + ": " + viewModel.otPayText).font(.caption).foregroundColor(.secondary) },
                                     icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.orange) }
                                 )
                             }

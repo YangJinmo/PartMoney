@@ -24,7 +24,6 @@ final class WorkEarningsViewModel: ObservableObject {
         let id: Date
         let works: [Work]
         var hours: Double { works.reduce(0) { $0 + $1.totalWorkHours } }
-        var pay: Double { works.reduce(0) { $0 + $1.estimatedEarnings } }
     }
 
     @Published private(set) var works: [Work] = []
@@ -87,13 +86,10 @@ final class WorkEarningsViewModel: ObservableObject {
     var regularHours: Double { periodShifts.reduce(0) { $0 + $1.regularHours } }
     var otHours: Double { periodShifts.reduce(0) { $0 + $1.otHours } }
     var totalPay: Double { periodShifts.reduce(0) { $0 + $1.estimatedEarnings } }
-    var regularPay: Double { periodShifts.reduce(0) { $0 + $1.regularHours * $1.rate } }
-    var otPay: Double { periodShifts.reduce(0) { $0 + $1.otHours * $1.rate * $1.otMultiplier } }
 
-    func payString(_ value: Double) -> String {
-        guard let first = periodShifts.first else { return "-" }
-        return first.currency.formatted(value)
-    }
+    var totalPayText: String { PayText.make(periodShifts) { $0.estimatedEarnings } }
+    var regularPayText: String { PayText.make(periodShifts) { $0.regularHours * $0.rate } }
+    var otPayText: String { PayText.make(periodShifts) { $0.otHours * $0.rate * $0.otMultiplier } }
 
     var dailyGroups: [DayGroup] {
         let (s, e) = dateRange
@@ -107,7 +103,6 @@ final class WorkEarningsViewModel: ObservableObject {
     }
 
     func dayPayString(_ group: DayGroup) -> String {
-        guard let first = group.works.first else { return "-" }
-        return first.currency.formatted(group.pay)
+        PayText.make(group.works) { $0.estimatedEarnings }
     }
 }

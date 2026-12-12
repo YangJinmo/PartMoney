@@ -13,6 +13,7 @@ struct PaywallView: View {
     enum Reason {
         case presets(limit: Int)
         case report
+        case icons
     }
 
     let reason: Reason
@@ -27,6 +28,7 @@ struct PaywallView: View {
         switch reason {
         case .presets: return ls("Unlock Unlimited Presets", "무제한 프리셋 잠금 해제")
         case .report: return ls("Unlock Report Sharing", "리포트 공유 잠금 해제")
+        case .icons: return ls("Unlock All App Icons", "모든 앱 아이콘 잠금 해제")
         }
     }
 
@@ -36,6 +38,10 @@ struct PaywallView: View {
             return ls(
                 "The free plan includes up to \(limit) work presets. Upgrade to add as many as you need.",
                 "무료 플랜은 근무 프리셋을 최대 \(limit)개까지 만들 수 있어요. 업그레이드하면 개수 제한 없이 추가할 수 있습니다.")
+        case .icons:
+            return ls(
+                "Green and blue icons are free. Upgrade to use every theme color as your app icon, share pay reports as PDF, and add unlimited work presets.",
+                "초록·파랑 아이콘은 무료예요. 업그레이드하면 모든 테마 색을 앱 아이콘으로 쓰고, 급여 리포트를 PDF로 공유하며, 근무 프리셋도 개수 제한 없이 추가할 수 있습니다.")
         case .report:
             return ls(
                 "You can preview the pay report for free. Upgrade to share or save it as a PDF, and to add unlimited work presets.",
@@ -49,6 +55,10 @@ struct PaywallView: View {
             return ls(
                 "If the purchase is refunded, presets you already made are not deleted. Only adding new ones beyond \(limit) is limited.",
                 "환불하더라도 이미 만든 프리셋은 삭제되지 않아요. \(limit)개를 넘는 새 프리셋 추가만 제한됩니다.")
+        case .icons:
+            return ls(
+                "If the purchase is refunded, your records and presets are not deleted. The icon on your Home Screen stays until you change it; only applying locked icons is locked again.",
+                "환불하더라도 기록과 프리셋은 삭제되지 않아요. 홈 화면의 아이콘은 바꾸기 전까지 유지되고, 잠긴 아이콘을 새로 적용하는 것만 다시 잠깁니다.")
         case .report:
             return ls(
                 "If the purchase is refunded, your records and presets are not deleted. Only sharing and saving reports is locked again.",

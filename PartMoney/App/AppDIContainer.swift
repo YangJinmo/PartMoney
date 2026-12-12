@@ -29,7 +29,7 @@ final class AppDIContainer {
         settingsUseCase = DefaultSettingsUseCase(repository: DefaultSettingsRepository(storage: storage))
         notificationScheduler = LocalNotificationScheduler()
         versionCheckUseCase = DefaultVersionCheckUseCase(repository: RemoteVersionCheckRepository())
-        themeIconUseCase = DefaultThemeIconUseCase(service: UIKitAppIconService())
+        themeIconUseCase = DefaultThemeIconUseCase(service: UIKitAppIconService(), entitlementRepository: entitlementRepository)
     }
 
     // MARK: - ViewModel Factories

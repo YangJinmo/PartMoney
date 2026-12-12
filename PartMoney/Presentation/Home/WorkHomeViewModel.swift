@@ -43,10 +43,8 @@ final class WorkHomeViewModel: ObservableObject {
 
     func totalHours(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.totalWorkHours } }
     func totalOT(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.otHours } }
-    func totalPay(_ list: [Work]) -> Double { list.reduce(0) { $0 + $1.estimatedEarnings } }
 
     func payLabel(_ list: [Work]) -> String {
-        guard let first = list.first else { return "-" }
-        return first.currency.formatted(totalPay(list))
+        PayText.make(list) { $0.estimatedEarnings }
     }
 }
