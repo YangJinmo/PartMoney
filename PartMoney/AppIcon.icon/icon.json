@@ -20,20 +20,41 @@
     {
       "layers": [
         {
-          "glass": false,
-          "image-name": "Coin.png",
-          "name": "Coin"
+          "glass": true,
+          "image-name": "Dollar.svg",
+          "name": "Dollar"
         },
         {
-          "glass": false,
-          "image-name": "Calendar.png",
-          "name": "Calendar",
-          "opacity": 0.55
+          "glass": true,
+          "image-name": "Coin.svg",
+          "name": "Coin"
         }
       ],
       "shadow": {
-        "kind": "none",
-        "opacity": 0
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Marks.svg",
+          "name": "Marks"
+        },
+        {
+          "glass": true,
+          "image-name": "Body.svg",
+          "name": "Body"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
       "translucency": {
         "enabled": false,
