@@ -100,3 +100,12 @@ F. 프로젝트 연결
 - `feature/layered-default-icon`: 기본/라이트/다크 `.icon` 커밋 완료, 푸시·PR 아직 없음.
 - PR #11(테마 색 Dark/Tinted 이미지 추가)은 이 작업이 대체하므로, 색 12개를 `.icon`으로 바꿀 때 함께 정리한다.
 - 아직 안 한 것: 테마 색 12개의 레이어 아이콘.
+
+## 테마 색 12개 제작 결과 (feature/layered-theme-icons)
+
+- 색별 전경은 기본 아이콘의 전경을 재사용하지 않고, **각 색 원본 PNG에서 같은 알파(a)로 분리**했다.
+  색 원본의 달력이 배경 색을 받아 비치는 반투명 전경이라, 기본 전경(회색)을 올리면 원본과 달라진다.
+- `ictool`로 Default를 원본과 나란히 비교했을 때 12색 모두 일치했다.
+- **알려진 한계:** ictool의 Dark 렌더링은 `fill`/`fill-specializations`의 dark 색을 반영하지 않고
+  시스템 기본 어두운 배경(회색)을 쓴다(solid/gradient/automatic-gradient, idiom 변형 모두 동일 확인).
+  그래서 테마 색 아이콘의 Dark는 배경이 회색이고 달력만 색을 띤다. 기기에서 다르게 보이는지는 미확인.
