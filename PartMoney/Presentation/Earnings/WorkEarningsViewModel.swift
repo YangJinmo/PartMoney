@@ -32,10 +32,12 @@ final class WorkEarningsViewModel: ObservableObject {
     @Published var showDatePicker = false
 
     private let worksUseCase: WorksUseCase
+    private let settingsUseCase: SettingsUseCase?
     private let cal = Calendar.current
 
-    init(worksUseCase: WorksUseCase) {
+    init(worksUseCase: WorksUseCase, settingsUseCase: SettingsUseCase? = nil) {
         self.worksUseCase = worksUseCase
+        self.settingsUseCase = settingsUseCase
         refresh()
     }
 
@@ -102,6 +104,15 @@ final class WorkEarningsViewModel: ObservableObject {
     }
 
     var weeklyHolidayPayText: String { WorkCurrency.krw.formatted(weeklyHolidayPay) }
+
+    /// Estimated 야간 premium (22:00–06:00, +50%) for the visible period. Zero unless the
+    /// user said their workplace has 5+ employees in Settings.
+    var nightPremium: Double {
+        guard settingsUseCase?.fetchSettings().nightPremiumEnabled == true else { return 0 }
+        return NightPremiumCalculator.total(of: periodShifts, calendar: cal)
+    }
+
+    var nightPremiumText: String { WorkCurrency.krw.formatted(nightPremium) }
 
     var dailyGroups: [DayGroup] {
         let (s, e) = dateRange

@@ -40,6 +40,8 @@ struct WorkSettings: Codable {
     var paydayReminder: Bool = false
     var weekStartsOnSunday: Bool = true
     var timeZoneIdentifier: String = TimeZone.current.identifier
+    /// Workplace has 5+ employees, so the 50% night (22:00–06:00) premium applies.
+    var nightPremiumEnabled: Bool = false
 
     init() {}
 
@@ -64,5 +66,6 @@ struct WorkSettings: Codable {
         paydayReminder = try c.decodeIfPresent(Bool.self, forKey: .paydayReminder) ?? false
         weekStartsOnSunday = try c.decodeIfPresent(Bool.self, forKey: .weekStartsOnSunday) ?? true
         timeZoneIdentifier = try c.decodeIfPresent(String.self, forKey: .timeZoneIdentifier) ?? TimeZone.current.identifier
+        nightPremiumEnabled = try c.decodeIfPresent(Bool.self, forKey: .nightPremiumEnabled) ?? false
     }
 }

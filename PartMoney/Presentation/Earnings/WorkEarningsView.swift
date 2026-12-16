@@ -149,6 +149,20 @@ struct WorkEarningsView: View {
                                     icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.orange) }
                                 )
                             }
+                            if viewModel.nightPremium > 0 {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label(
+                                        title: {
+                                            Text(ls("Night premium (est.)", "야간수당(예상)") + ": " + viewModel.nightPremiumText)
+                                                .font(.caption).fontWeight(.semibold)
+                                        },
+                                        icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.indigo) }
+                                    )
+                                    Text(ls("Extra 50% for 10 PM–6 AM, not included in the total above.",
+                                            "오후 10시~오전 6시 근무의 가산 50%예요. 위 합계에는 포함되지 않아요."))
+                                        .font(.caption2).foregroundColor(.secondary)
+                                }
+                            }
                             if viewModel.weeklyHolidayPay > 0 {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label(
