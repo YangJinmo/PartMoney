@@ -91,6 +91,18 @@ final class WorkEarningsViewModel: ObservableObject {
     var regularPayText: String { PayText.make(periodShifts) { $0.regularHours * $0.rate } }
     var otPayText: String { PayText.make(periodShifts) { $0.otHours * $0.rate * $0.otMultiplier } }
 
+    /// Holiday pay (주휴수당) is a weekly concept, so it is not shown for a single day.
+    var showsWeeklyHolidayPay: Bool { period != .daily }
+
+    /// Estimated 주휴수당 for KRW shifts whose week ends in the visible period.
+    var weeklyHolidayPay: Double {
+        guard showsWeeklyHolidayPay else { return 0 }
+        let (s, e) = dateRange
+        return WeeklyHolidayPayCalculator.total(works: works, from: s, to: e, calendar: cal)
+    }
+
+    var weeklyHolidayPayText: String { WorkCurrency.krw.formatted(weeklyHolidayPay) }
+
     var dailyGroups: [DayGroup] {
         let (s, e) = dateRange
         var map: [Date: [Work]] = [:]

@@ -149,6 +149,20 @@ struct WorkEarningsView: View {
                                     icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.orange) }
                                 )
                             }
+                            if viewModel.weeklyHolidayPay > 0 {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label(
+                                        title: {
+                                            Text(ls("Weekly holiday pay (est.)", "주휴수당(예상)") + ": " + viewModel.weeklyHolidayPayText)
+                                                .font(.caption).fontWeight(.semibold)
+                                        },
+                                        icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundColor(.purple) }
+                                    )
+                                    Text(ls("Not included in the total above. Estimated from logged hours, assuming full attendance, for weeks with 15+ hours.",
+                                            "위 합계에는 포함되지 않아요. 기록한 시간 기준으로, 개근했다고 가정하고 주 15시간 이상인 주만 계산한 예상값이에요."))
+                                        .font(.caption2).foregroundColor(.secondary)
+                                }
+                            }
                         }
                     }
                     .padding(16)

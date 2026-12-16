@@ -93,3 +93,38 @@ struct WorkEarningsViewModelTests {
         #expect(vm.hasRecordsInPeriod == false)
     }
 }
+
+@MainActor
+struct WorkEarningsHolidayPayTests {
+    private var cal: Calendar { Calendar.current }
+
+    /// Five 8-hour shifts (no break) in the week containing `anchor`: 40 regular hours.
+    private func fullWeek(containing anchor: Date, rate: Double = 10_000) -> [Work] {
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: anchor)!.start
+        return (0..<5).map { offset in
+            let day = cal.date(byAdding: .day, value: offset, to: weekStart)!
+            let start = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day)!
+            return Work(date: start, name: "Shift", startTime: start, endTime: start.addingTimeInterval(8 * 3600),
+                        breakHours: 0, rate: rate, currency: .krw, otHours: 0, otMultiplier: 1.5, memo: "")
+        }
+    }
+
+    private func makeViewModel(works: [Work]) -> WorkEarningsViewModel {
+        let repo = FakeWorksRepository()
+        repo.works = works
+        return WorkEarningsViewModel(worksUseCase: DefaultWorksUseCase(repository: repo))
+    }
+
+    @Test func weeklyPeriodShowsHolidayPayForTheWeek() {
+        let vm = makeViewModel(works: fullWeek(containing: Date()))
+        vm.period = .weekly
+        #expect(vm.weeklyHolidayPay == 80_000) // 8 holiday hours × 10,000
+    }
+
+    @Test func dailyPeriodHasNoHolidayPay() {
+        let vm = makeViewModel(works: fullWeek(containing: Date()))
+        vm.period = .daily
+        #expect(vm.weeklyHolidayPay == 0)
+        #expect(vm.showsWeeklyHolidayPay == false)
+    }
+}
