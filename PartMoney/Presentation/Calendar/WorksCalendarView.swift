@@ -3,11 +3,13 @@
 //  PartMoney
 //
 
+import StoreKit
 import SwiftUI
 
 struct WorksCalendarView: View {
     @AppStorage(UserDefaultsKey.language) private var appLanguage: String = "en"
     @StateObject private var viewModel: WorksCalendarViewModel
+    @Environment(\.requestReview) private var requestReview
     private let container: AppDIContainer
 
     init(container: AppDIContainer) {
@@ -39,6 +41,7 @@ struct WorksCalendarView: View {
                 defaultName: viewModel.nextWorkName(for: viewModel.selectedDate)
             ) { newWork in
                 viewModel.saveWork(newWork)
+                askForReviewIfAppropriate()
             }
         }
         .sheet(item: $viewModel.detailWork) { work in
@@ -47,6 +50,19 @@ struct WorksCalendarView: View {
             }
         }
         .onAppear { viewModel.refresh() }
+    }
+
+    /// Asks for an App Store rating right after a shift is saved (a moment the user has
+    /// just got value), if the review policy allows it. Waits for the sheet to dismiss.
+    private func askForReviewIfAppropriate() {
+        let useCase = container.reviewPromptUseCase
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        guard useCase.shouldRequestReview(now: Date(), appVersion: version) else { return }
+        useCase.markRequested(now: Date(), appVersion: version)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            requestReview()
+        }
     }
 
     // MARK: Header
