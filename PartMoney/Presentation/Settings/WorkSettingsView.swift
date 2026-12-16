@@ -404,7 +404,7 @@ struct WorkSettingsView: View {
 
                 // Version info
                 VStack(spacing: 4) {
-                    Text("WorksLog").font(.body).fontWeight(.bold)
+                    Text("PartMoney").font(.body).fontWeight(.bold)
                     Text("Version \(appVersion)").font(.caption).foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)

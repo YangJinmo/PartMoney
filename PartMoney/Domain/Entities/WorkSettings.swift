@@ -22,7 +22,7 @@ enum PayCycle: String, Codable, CaseIterable {
 }
 
 struct WorkSettings: Codable {
-    var defaultHourlyRate: Double = 10030
+    var defaultHourlyRate: Double = MinimumWage.currentKoreaHourly
     var defaultBreakHours: Double = 1.0
     var overtimeMultiplier: Double = 1.5
     var currency: WorkCurrency = .krw
@@ -49,7 +49,7 @@ struct WorkSettings: Codable {
     /// of silently resetting to defaults with no sign anything went wrong.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        defaultHourlyRate = try c.decodeIfPresent(Double.self, forKey: .defaultHourlyRate) ?? 10030
+        defaultHourlyRate = try c.decodeIfPresent(Double.self, forKey: .defaultHourlyRate) ?? MinimumWage.currentKoreaHourly
         defaultBreakHours = try c.decodeIfPresent(Double.self, forKey: .defaultBreakHours) ?? 1.0
         overtimeMultiplier = try c.decodeIfPresent(Double.self, forKey: .overtimeMultiplier) ?? 1.5
         currency = try c.decodeIfPresent(WorkCurrency.self, forKey: .currency) ?? .krw

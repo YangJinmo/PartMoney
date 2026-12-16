@@ -61,7 +61,7 @@ final class AddEditWorkViewModel: ObservableObject {
             endTime = makeTime(hour: 18)
             let bkHours = defaults.defaultBreakHours > 0 ? defaults.defaultBreakHours : 1.0
             let bk = splitHoursMinutes(bkHours); breakH = bk.h; breakM = bk.m
-            let effectiveRate = defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : 10030
+            let effectiveRate = defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : MinimumWage.currentKoreaHourly
             rate = formatDecimalInput(effectiveRate)
             currency = defaults.currency
             otH = 0; otM = 0
