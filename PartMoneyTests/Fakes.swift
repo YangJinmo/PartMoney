@@ -101,3 +101,9 @@ final class FakeAppIconService: AppIconService {
         currentIconName = name
     }
 }
+
+final class FakeReviewPromptRepository: ReviewPromptRepository {
+    var state = ReviewPromptState()
+    func fetchState() -> ReviewPromptState { state }
+    func save(_ state: ReviewPromptState) { self.state = state }
+}

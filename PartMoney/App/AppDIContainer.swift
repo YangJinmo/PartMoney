@@ -17,10 +17,16 @@ final class AppDIContainer {
     let entitlementRepository: EntitlementRepository
     let versionCheckUseCase: VersionCheckUseCase
     let themeIconUseCase: ThemeIconUseCase
+    let reviewPromptUseCase: ReviewPromptUseCase
 
     init() {
         let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
-        worksUseCase = DefaultWorksUseCase(repository: DefaultWorksRepository(storage: storage))
+        let worksRepository = DefaultWorksRepository(storage: storage)
+        worksUseCase = DefaultWorksUseCase(repository: worksRepository)
+        reviewPromptUseCase = DefaultReviewPromptUseCase(
+            worksRepository: worksRepository,
+            repository: DefaultReviewPromptRepository(storage: storage)
+        )
         entitlementRepository = StoreKitEntitlementRepository(storage: storage)
         presetsUseCase = DefaultWorkPresetsUseCase(
             repository: DefaultWorkPresetsRepository(storage: storage),

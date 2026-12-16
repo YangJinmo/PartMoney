@@ -19,4 +19,5 @@ nonisolated enum UserDefaultsKey {
     static let appearance = "appAppearance"
     static let matchIconToTheme = "matchIconToTheme"
     static let unlimitedPresetsUnlocked = "purchase.unlimitedPresets"
+    static let reviewPrompt = "reviewPrompt.state"
 }
