@@ -13,6 +13,11 @@ struct PartMoneyApp: App {
     @AppStorage(UserDefaultsKey.appearance) private var appearanceRaw: String = AppAppearance.default.rawValue
     private let container = AppDIContainer()
 
+    init() {
+        // Korea-first: Korean is the default until the user picks a language in Settings.
+        UserDefaults.standard.register(defaults: [UserDefaultsKey.language: AppLanguage.korean.rawValue])
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView(container: container)

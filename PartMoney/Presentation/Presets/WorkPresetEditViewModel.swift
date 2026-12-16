@@ -52,7 +52,7 @@ final class WorkPresetEditViewModel: ObservableObject {
             endTime = makeTime(hour: 18)
             let bk = splitHoursMinutes(defaults.defaultBreakHours); breakH = bk.h; breakM = bk.m
             otH = 0; otM = 0
-            rate = formatDecimalInput(defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : 10030)
+            rate = formatDecimalInput(defaults.defaultHourlyRate > 0 ? defaults.defaultHourlyRate : MinimumWage.currentKoreaHourly)
             multiplier = String(format: "%g", defaults.overtimeMultiplier)
             currency = defaults.currency
             notes = ""

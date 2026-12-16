@@ -93,3 +93,77 @@ struct WorkEarningsViewModelTests {
         #expect(vm.hasRecordsInPeriod == false)
     }
 }
+
+@MainActor
+struct WorkEarningsHolidayPayTests {
+    private var cal: Calendar { Calendar.current }
+
+    /// Five 8-hour shifts (no break) in the week containing `anchor`: 40 regular hours.
+    private func fullWeek(containing anchor: Date, rate: Double = 10_000) -> [Work] {
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: anchor)!.start
+        return (0..<5).map { offset in
+            let day = cal.date(byAdding: .day, value: offset, to: weekStart)!
+            let start = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day)!
+            return Work(date: start, name: "Shift", startTime: start, endTime: start.addingTimeInterval(8 * 3600),
+                        breakHours: 0, rate: rate, currency: .krw, otHours: 0, otMultiplier: 1.5, memo: "")
+        }
+    }
+
+    private func makeViewModel(works: [Work]) -> WorkEarningsViewModel {
+        let repo = FakeWorksRepository()
+        repo.works = works
+        return WorkEarningsViewModel(worksUseCase: DefaultWorksUseCase(repository: repo))
+    }
+
+    @Test func weeklyPeriodShowsHolidayPayForTheWeek() {
+        let vm = makeViewModel(works: fullWeek(containing: Date()))
+        vm.period = .weekly
+        #expect(vm.weeklyHolidayPay == 80_000) // 8 holiday hours × 10,000
+    }
+
+    @Test func dailyPeriodHasNoHolidayPay() {
+        let vm = makeViewModel(works: fullWeek(containing: Date()))
+        vm.period = .daily
+        #expect(vm.weeklyHolidayPay == 0)
+        #expect(vm.showsWeeklyHolidayPay == false)
+    }
+}
+
+@MainActor
+struct WorkEarningsNightPremiumTests {
+    private func nightShift(on day: Date) -> Work {
+        let cal = Calendar.current
+        let start = cal.date(bySettingHour: 22, minute: 0, second: 0, of: day)!
+        return Work(date: start, name: "Bar", startTime: start, endTime: start.addingTimeInterval(4 * 3600),
+                    breakHours: 0, rate: 10_000, currency: .krw, otHours: 0, otMultiplier: 1.5, memo: "")
+    }
+
+    private func makeViewModel(nightPremiumEnabled: Bool) -> WorkEarningsViewModel {
+        let worksRepo = FakeWorksRepository()
+        worksRepo.works = [nightShift(on: Date())]
+        let settingsRepo = FakeSettingsRepository()
+        settingsRepo.settings.nightPremiumEnabled = nightPremiumEnabled
+        return WorkEarningsViewModel(worksUseCase: DefaultWorksUseCase(repository: worksRepo),
+                                     settingsUseCase: DefaultSettingsUseCase(repository: settingsRepo))
+    }
+
+    @Test func nightPremiumIsZeroWhenTheSettingIsOff() {
+        let vm = makeViewModel(nightPremiumEnabled: false)
+        vm.period = .daily
+        #expect(vm.nightPremium == 0)
+    }
+
+    @Test func nightPremiumIsSummedWhenTheSettingIsOn() {
+        let vm = makeViewModel(nightPremiumEnabled: true)
+        vm.period = .daily
+        #expect(vm.nightPremium == 20_000) // 4 night hours × 10,000 × 0.5
+    }
+
+    @Test func viewModelWithoutSettingsHasNoNightPremium() {
+        let repo = FakeWorksRepository()
+        repo.works = [nightShift(on: Date())]
+        let vm = WorkEarningsViewModel(worksUseCase: DefaultWorksUseCase(repository: repo))
+        vm.period = .daily
+        #expect(vm.nightPremium == 0)
+    }
+}
