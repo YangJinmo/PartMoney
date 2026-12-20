@@ -77,7 +77,10 @@ struct WeeklyHolidayPayCalculatorTests {
                    cal.date(from: DateComponents(year: 2026, month: 12, day: 1))!)
         let dec = (cal.date(from: DateComponents(year: 2026, month: 12, day: 1))!,
                    cal.date(from: DateComponents(year: 2027, month: 1, day: 1))!)
+        // 16h ÷ 40 × 8 = 3.2 holiday hours × 10,320. Kept as a typed constant: a literal
+        // arithmetic chain inside #expect makes the type checker time out.
+        let expectedDecember: Double = 33_024
         #expect(WeeklyHolidayPayCalculator.total(works: works, from: nov.0, to: nov.1, calendar: cal) == 0)
-        #expect(WeeklyHolidayPayCalculator.total(works: works, from: dec.0, to: dec.1, calendar: cal) == 16.0 / 40 * 8 * 10_320)
+        #expect(WeeklyHolidayPayCalculator.total(works: works, from: dec.0, to: dec.1, calendar: cal) == expectedDecember)
     }
 }
