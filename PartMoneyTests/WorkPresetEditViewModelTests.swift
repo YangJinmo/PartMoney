@@ -56,7 +56,7 @@ struct WorkPresetEditViewModelTests {
         settings.defaultHourlyRate = 0
         let vm = makeViewModel(settings: settings)
 
-        #expect(vm.rate == formatDecimalInput(10030))
+        #expect(vm.rate == formatDecimalInput(MinimumWage.currentKoreaHourly))
     }
 
     @Test func onEndTimeChangedSnapsToOneMinuteAfterStartWhenNotAfter() {

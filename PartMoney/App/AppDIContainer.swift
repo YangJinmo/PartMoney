@@ -67,7 +67,7 @@ final class AppDIContainer {
     }
 
     func makeWorkEarningsViewModel() -> WorkEarningsViewModel {
-        WorkEarningsViewModel(worksUseCase: worksUseCase)
+        WorkEarningsViewModel(worksUseCase: worksUseCase, settingsUseCase: settingsUseCase)
     }
 
     func makeWorkSettingsViewModel() -> WorkSettingsViewModel {

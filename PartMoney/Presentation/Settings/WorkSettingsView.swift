@@ -259,6 +259,23 @@ struct WorkSettingsView: View {
                     }
                 }
 
+                // MARK: Pay Rules
+
+                settingsSection(icon: "moon.stars", title: ls("Pay Rules", "수당 규칙")) {
+                    settingsCard {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(ls("Workplace has 5+ employees", "5인 이상 사업장")).font(.body)
+                                Text(ls("Adds the 50% night premium (10 PM–6 AM) to your earnings estimate",
+                                        "오후 10시~오전 6시 근무에 붙는 야간 가산 50%를 예상 급여에 보여줘요"))
+                                    .font(.caption).foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Toggle("", isOn: $viewModel.settings.nightPremiumEnabled).labelsHidden()
+                        }
+                    }
+                }
+
                 // MARK: Payday Schedule
 
                 settingsSection(icon: "dollarsign", title: ls("Payday Schedule", "급여일 일정")) {
@@ -404,7 +421,7 @@ struct WorkSettingsView: View {
 
                 // Version info
                 VStack(spacing: 4) {
-                    Text("WorksLog").font(.body).fontWeight(.bold)
+                    Text("PartMoney").font(.body).fontWeight(.bold)
                     Text("Version \(appVersion)").font(.caption).foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)

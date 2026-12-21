@@ -62,7 +62,7 @@ struct AddEditWorkViewModelTests {
         settings.defaultBreakHours = 0
         let vm = makeViewModel(settings: settings)
 
-        #expect(vm.rate == formatDecimalInput(10030))
+        #expect(vm.rate == formatDecimalInput(MinimumWage.currentKoreaHourly))
         #expect(vm.breakH == 1 && vm.breakM == 0)
     }
 
