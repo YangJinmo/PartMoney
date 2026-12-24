@@ -419,6 +419,21 @@ struct WorkSettingsView: View {
                     }
                 }
 
+                // MARK: About
+
+                if !AppLinks.items.isEmpty {
+                    settingsSection(icon: "info.circle", title: ls("About", "정보")) {
+                        settingsCard {
+                            VStack(spacing: 0) {
+                                ForEach(Array(AppLinks.items.enumerated()), id: \.element.id) { index, item in
+                                    if index > 0 { Divider().padding(.vertical, 12) }
+                                    linkRow(item)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Version info
                 VStack(spacing: 4) {
                     Text("PartMoney").font(.body).fontWeight(.bold)
@@ -548,6 +563,25 @@ struct WorkSettingsView: View {
     private func fullWeekdayKo(_ idx: Int) -> String {
         let names = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
         return names[safe: idx] ?? "금요일"
+    }
+
+    @ViewBuilder
+    private func linkRow(_ item: AppLinkItem) -> some View {
+        Link(destination: item.url) {
+            HStack(spacing: 12) {
+                Image(systemName: item.kind == .privacyPolicy ? "hand.raised" : "questionmark.circle")
+                    .foregroundColor(.accentColor)
+                Text(item.kind == .privacyPolicy
+                     ? ls("Privacy Policy", "개인정보 처리방침")
+                     : ls("Support & Contact", "고객 지원·문의"))
+                    .font(.body)
+                    .foregroundColor(.primary)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .imageScale(.small)
+                    .foregroundColor(.secondary)
+            }
+        }
     }
 
     private var appVersion: String {
