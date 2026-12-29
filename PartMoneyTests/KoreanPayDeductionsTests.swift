@@ -89,20 +89,44 @@ struct KoreanPayDeductionsTests {
     @Test func socialInsuranceForAPartTimer() {
         let result = SocialInsurance.workerShare(monthlyPay: 1_500_000, monthlyHours: 104)
         #expect(result == SocialInsuranceResult(nationalPension: 75_000, healthInsurance: 53_920,
-                                                longTermCare: 7_490, employmentInsurance: 13_500))
-        #expect(result.total == 149_910)
+                                                longTermCare: 7_490, employmentInsurance: 15_000))
+        #expect(result.total == 151_410)
     }
 
     @Test func socialInsuranceAtTheMonthlyMinimumWage() {
         let result = SocialInsurance.workerShare(monthlyPay: 2_236_300, monthlyHours: 209)
         #expect(result == SocialInsuranceResult(nationalPension: 111_800, healthInsurance: 80_390,
-                                                longTermCare: 11_170, employmentInsurance: 20_120))
+                                                longTermCare: 11_170, employmentInsurance: 22_360))
+        #expect(result.total == 225_720)
     }
 
     @Test func shortTimeWorkersAreExcludedUnlessCovered() {
         #expect(SocialInsurance.workerShare(monthlyPay: 300_000, monthlyHours: 40).total == 0)
         #expect(SocialInsurance.workerShare(monthlyPay: 300_000, monthlyHours: 40,
-                                            coveredByEmploymentInsurance: true).total == 2_700)
+                                            eiStatus: .init(monthsContinuous: 3)).total == 3_000)
+        #expect(SocialInsurance.workerShare(monthlyPay: 300_000, monthlyHours: 40,
+                                            coveredByEmploymentInsurance: true).total == 3_000)
+    }
+
+    @Test func employmentInsuranceFollowsMonthlyPayNotHours() {
+        let shortButPaid = SocialInsurance.workerShare(monthlyPay: 850_000, monthlyHours: 50)
+        #expect(shortButPaid == SocialInsuranceResult(nationalPension: 0, healthInsurance: 0,
+                                                      longTermCare: 0, employmentInsurance: 8_500))
+        let longButUnderPay = SocialInsurance.workerShare(monthlyPay: 700_000, monthlyHours: 70)
+        #expect(longButUnderPay == SocialInsuranceResult(nationalPension: 35_000, healthInsurance: 25_160,
+                                                         longTermCare: 3_490, employmentInsurance: 0))
+        #expect(longButUnderPay.total == 63_650)
+    }
+
+    @Test func employmentInsuranceThresholdAndExceptions() {
+        #expect(!SocialInsurance.isCoveredByEmploymentInsurance(monthlyPay: 799_999))
+        #expect(SocialInsurance.isCoveredByEmploymentInsurance(monthlyPay: 800_000))
+        #expect(SocialInsurance.workerShare(monthlyPay: 500_000, monthlyHours: 40,
+                                            eiStatus: .init(optedInByCombinedPay: true)).employmentInsurance == 5_000)
+        #expect(SocialInsurance.workerShare(monthlyPay: 90_000, monthlyHours: 8,
+                                            eiStatus: .init(isDailyWorker: true)).employmentInsurance == 900)
+        #expect(SocialInsurance.workerShare(monthlyPay: 500_000, monthlyHours: 40,
+                                            eiStatus: .init(alreadyInsured: true)).employmentInsurance == 5_000)
     }
 
     @Test func nationalPensionIsClampedToTheBaseRange() {
