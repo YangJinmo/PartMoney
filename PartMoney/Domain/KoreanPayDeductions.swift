@@ -116,9 +116,16 @@ nonisolated struct SocialInsuranceRates2027 {
     // Long-term care = health premium × (0.9994 / 7.19).
     var ltcRateX10000 = 9_994
     var nhiRateX10000 = 71_900
-    // Employment insurance worker 0.9%. The proposed 1.0% for 2027 is not final yet.
-    var eiWorkerPPM = 9_000
-    // Short-time workers: under 60 hours a month (15 hours a week).
+    // Employment insurance worker 1.0% from 2027-01-01 (unemployment benefit rate 1.8% → 2.0%,
+    // split evenly; approved by the cabinet on 2026-12-29). 2026 was 0.9%.
+    var eiWorkerPPM = 10_000
+    // Employment insurance covers a job paying 800,000 won or more a month, whatever the
+    // hours (from 2027-01-01; replaces the 60-hours-a-month rule).
+    var eiMinMonthlyPay = 800_000
+    // Below that pay, a job held 3 or more months in a row is still covered.
+    var eiContinuousMonths = 3
+    // National pension and health insurance skip short-time workers: under 60 hours a
+    // month (15 hours a week). This rule did not change in 2027.
     var shortTimeMonthlyHours: Double = 60
 }
 
@@ -148,13 +155,33 @@ nonisolated enum SocialInsurance {
         KRRounding.truncate10(pay * r.eiWorkerPPM / 1_000_000)
     }
 
-    /// - Parameter coveredByEmploymentInsurance: nil decides by the 60-hours-a-month rule
-    ///   (current law). Pass true for workers employed 3+ months in a row and day workers.
+    /// What the app knows about a job beyond its pay, for the 2027 employment insurance rule.
+    nonisolated struct EmploymentInsuranceStatus: Equatable {
+        var isDailyWorker = false
+        var monthsContinuous = 0
+        /// The worker applied to join because pay from several jobs adds up to 800,000 won or more.
+        var optedInByCombinedPay = false
+        /// Already insured at this job; cover stays even if pay later drops below 800,000 won.
+        var alreadyInsured = false
+    }
+
+    static func isCoveredByEmploymentInsurance(monthlyPay: Int, status: EmploymentInsuranceStatus = .init(),
+                                               rates r: SocialInsuranceRates2027 = .init()) -> Bool {
+        monthlyPay >= r.eiMinMonthlyPay || status.isDailyWorker
+            || status.monthsContinuous >= r.eiContinuousMonths
+            || status.optedInByCombinedPay || status.alreadyInsured
+    }
+
+    /// - Parameters:
+    ///   - eiStatus: Used to decide employment insurance cover when no override is passed.
+    ///   - coveredByEmploymentInsurance: Overrides the cover decision when not nil.
     static func workerShare(monthlyPay: Int, monthlyHours: Double,
+                            eiStatus: EmploymentInsuranceStatus = .init(),
                             coveredByEmploymentInsurance: Bool? = nil,
                             rates r: SocialInsuranceRates2027 = .init()) -> SocialInsuranceResult {
         let short = monthlyHours < r.shortTimeMonthlyHours
-        let ei = coveredByEmploymentInsurance ?? !short
+        let ei = coveredByEmploymentInsurance
+            ?? isCoveredByEmploymentInsurance(monthlyPay: monthlyPay, status: eiStatus, rates: r)
         let nps = short ? 0 : nationalPension(monthlyPay, r)
         let nhi = short ? 0 : health(monthlyPay, r)
         let ltc = short ? 0 : longTermCare(healthPremium: nhi, r)
