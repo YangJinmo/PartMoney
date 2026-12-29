@@ -18,8 +18,12 @@ final class AppDIContainer {
     let versionCheckUseCase: VersionCheckUseCase
     let themeIconUseCase: ThemeIconUseCase
     let reviewPromptUseCase: ReviewPromptUseCase
+    /// Whether the In-App Purchase is offered. When false, every paid feature is
+    /// unlocked and Settings hides the purchase section.
+    let purchasesEnabled: Bool
 
-    init() {
+    init(purchasesEnabled: Bool = PurchaseAvailability.isEnabled) {
+        self.purchasesEnabled = purchasesEnabled
         let storage = UserDefaultsStorage(reporter: dataIntegrityReporter)
         let worksRepository = DefaultWorksRepository(storage: storage)
         worksUseCase = DefaultWorksUseCase(repository: worksRepository)
@@ -27,7 +31,9 @@ final class AppDIContainer {
             worksRepository: worksRepository,
             repository: DefaultReviewPromptRepository(storage: storage)
         )
-        entitlementRepository = StoreKitEntitlementRepository(storage: storage)
+        entitlementRepository = purchasesEnabled
+            ? StoreKitEntitlementRepository(storage: storage)
+            : FreeEntitlementRepository()
         presetsUseCase = DefaultWorkPresetsUseCase(
             repository: DefaultWorkPresetsRepository(storage: storage),
             entitlementRepository: entitlementRepository

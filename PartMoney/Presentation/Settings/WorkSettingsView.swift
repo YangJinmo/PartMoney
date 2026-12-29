@@ -399,8 +399,10 @@ struct WorkSettingsView: View {
 
                 // MARK: Purchase
 
-                settingsSection(icon: "star", title: ls("Purchase", "구매")) {
-                    purchaseCard
+                if container.purchasesEnabled {
+                    settingsSection(icon: "star", title: ls("Purchase", "구매")) {
+                        purchaseCard
+                    }
                 }
 
                 // MARK: Data Management
